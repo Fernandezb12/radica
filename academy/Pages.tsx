@@ -1,3 +1,4 @@
+import { accuracyByTopic } from "./model";
 import { JobIntro } from "./JobIntro";
 import { Originals, Badge } from "./Visual";
 import { Modes, Evolution } from "./Modes.tsx";
@@ -352,23 +353,44 @@ export function Progress({
                 Dominas una unidad con tres casos distintos correctos, uno
                 inédito al primer intento y sin errores abiertos.
               </p>
-              {topics.map((t) => (
-                <div className="spread skill" key={t}>
-                  <b>{units[t][0]}</b>
-                  <span>
-                    {s.state(t)} ·{" "}
-                    {
-                      s.latest.filter(
-                        (h) => bank[h.id].unit === t && s.right(h),
-                      ).length
-                    }{" "}
-                    {s.latest.filter((h) => bank[h.id].unit === t && s.right(h))
-                      .length === 1
-                      ? "acierto"
-                      : "aciertos"}
-                  </span>
-                </div>
-              ))}
+              <p>
+                El porcentaje de aciertos aparece desde cinco casos distintos.
+                Cuenta la última respuesta de cada caso y excluye las omisiones.
+              </p>
+              {topics.map((t) => {
+                const { total, correct, percent, remaining } = accuracyByTopic(
+                  s.rows,
+                  t,
+                );
+                return (
+                  <div className="skill" key={t}>
+                    <div className="spread">
+                      <b>{units[t][0]}</b>
+                      <strong>
+                        {percent === null
+                          ? remaining === 1
+                            ? "Falta 1 caso"
+                            : "Faltan " + remaining + " casos"
+                          : percent + " %"}
+                      </strong>
+                    </div>
+                    {percent !== null && (
+                      <progress
+                        style={{ width: "100%" }}
+                        aria-label={"Aciertos en " + units[t][0]}
+                        max={total}
+                        value={correct}
+                      />
+                    )}
+                    <p style={{ margin: "4px 0 14px" }}>
+                      {s.state(t)} ·{" "}
+                      {total
+                        ? correct + " de " + total + " correctos"
+                        : "Sin respuestas"}
+                    </p>
+                  </div>
+                );
+              })}
             </section>
             <section className="panel">
               <h3>

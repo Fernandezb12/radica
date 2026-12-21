@@ -318,3 +318,22 @@ export function stats(d: Data, j = d.pref.job) {
       .length,
   };
 }
+
+export function accuracyByTopic(
+  rows: Pick<ReturnType<typeof history>[number], "id" | "answer">[],
+  unit: number,
+) {
+  const answers = new Map<number, number>();
+  for (const row of rows)
+    if (row.answer >= 0 && bank[row.id].unit === unit)
+      answers.set(row.id, row.answer);
+  const total = answers.size,
+    correct = [...answers].filter(([id, a]) => grade(id, a)).length;
+  const remaining = Math.max(0, 5 - total);
+  return {
+    total,
+    correct,
+    remaining,
+    percent: remaining ? null : Math.round((correct * 100) / total),
+  };
+}

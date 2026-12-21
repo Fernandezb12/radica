@@ -21,3 +21,20 @@ assert.deepEqual(original,v)
 }
 assert.equal(day(Date.parse('2026-04-02T04:59Z')),'2026-04-01')
 })
+
+test("Porcentajes por tema sin omisiones ni intentos duplicados", async () => {
+  const { accuracyByTopic } = await import("../academy/model.ts");
+  const { pool, grade } = await import("../bank.ts");
+  const rows = pool(0)
+    .filter((q) => q.unit === 0)
+    .slice(0, 5)
+    .map(({ id }) => ({ id, answer: [0, 1, 2].find((a) => grade(id, a)) }));
+  const wrong = { id: rows[0].id, answer: (rows[0].answer + 1) % 3 };
+  assert.equal(accuracyByTopic([...rows.slice(0, 4), wrong], 0).percent, null);
+  assert.equal(
+    accuracyByTopic([...rows, wrong, { ...wrong, answer: -1 }], 0).percent,
+    80,
+  );
+  assert.equal(accuracyByTopic([wrong, ...rows], 0).percent, 100);
+  assert.equal(accuracyByTopic(rows, 1).total, 0);
+});
