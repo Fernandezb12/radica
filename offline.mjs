@@ -7,7 +7,7 @@ const files = fs
     (f) =>
       fs.statSync("dist/" + f).isFile() &&
       f !== "sw.js" &&
-      !f.endsWith("-512.webp") &&
+      (!f.endsWith("-512.webp")||f.endsWith("radi-saluda-512.webp")) &&
       !/aula[\\/]png/.test(f),
   )
   .map((f) => f.replaceAll("\\", "/"));

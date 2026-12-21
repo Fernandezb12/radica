@@ -46,7 +46,7 @@ try {
   await click("Entendido");
   await click("Mi perfil");
   await p
-    .getByText(/Radica 4.1/)
+    .getByText(/Radica 4.2/)
     .first()
     .waitFor();
   await p

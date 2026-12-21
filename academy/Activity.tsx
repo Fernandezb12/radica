@@ -1,9 +1,11 @@
+import { question42 } from "./options42";
+import { ExamBar, Report42 } from "./Exam42";
 import { support } from "./support.ts";
-import { deep } from "./deep.ts";
+import { editionCases, difficulty } from "./cases42";
 import { useRef } from "react";
 import { Sheet, sound, Art } from "./Visual.tsx";
 import { lessons4 } from "./Aula.tsx";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Tutor } from "../tutor/Tutor.tsx";
 import { Desk, steps, Figure, Receipt } from "../turn.tsx";
 import {
@@ -15,9 +17,8 @@ import {
   date,
   select,
   pool,
-  left,
 } from "../bank.ts";
-import { Clock, Bookmark, Flag, ArrowRight } from "lucide-react";
+import { Bookmark, Flag, ArrowRight } from "lucide-react";
 import { change } from "./controller.ts";
 import {
   exam as assessment,
@@ -34,7 +35,7 @@ export type Launch = (
 ) => void;
 const toggle = (a: number[], i: number) =>
   a.includes(i) ? a.filter((x) => x !== i) : [...a, i];
-const item4 = (id: number) => (id >= 300 ? deep[id - 300] : bank[id]);
+
 export function Source({ unit, id }: { unit: number; id?: number }) {
   const [name, url] = sources[units[unit][5]];
   return (
@@ -65,14 +66,16 @@ export function Activity({
   finish: (r: RecordRun, auto?: boolean) => void;
   review: (id: number) => void;
 }) {
+  const deep = editionCases(record.edition),
+    item4 = (id: number) =>
+      id >= 300 ? deep[id - 300] : question42(id, record.edition);
   const s = structuredClone(record),
     j = s.job,
     exam = assessment(s),
     desk = s.mode === "Turno",
     turn = j === 1 ? [0, 1, 2, 3, 6, 7, 8] : [0, 1, 2, 3, 4, 5];
   const start = useRef(performance.now());
-  const [tab, T] = useState(exam),
-    [now, N] = useState(Date.now());
+  const [tab, T] = useState(exam || s.mode === "Repaso");
   const stars = Object.keys(p.data.stars)
     .filter((k) => p.data.stars[k])
     .map(Number);
@@ -86,12 +89,6 @@ export function Activity({
         if (!d.runs[s.rid].done) d.runs[s.rid] = s;
       });
   }
-  useEffect(() => {
-    if (!s.end || s.done) return;
-    const t = setInterval(() => N(Date.now()), 400);
-    return () => clearInterval(t);
-  }, [s.end, s.done]);
-
   const k = s.pos,
     id = s.ids[k],
     q = item4(id),
@@ -104,7 +101,7 @@ export function Activity({
     s.pos = i;
     start.current = performance.now();
     save();
-    T(exam || s.mode === "Profundo");
+    T(exam || s.mode === "Repaso");
     window.scrollTo(0, 0);
   }
   function answer(i: number) {
@@ -135,6 +132,11 @@ export function Activity({
       })
       .sort((a, b) => b.seconds - a.seconds);
     const slow = timed[0];
+    const median = timed.length
+      ? (timed[Math.floor(timed.length / 2)].seconds +
+          timed[Math.floor((timed.length - 1) / 2)].seconds) /
+        2
+      : 0;
     const duration = (seconds: number) =>
       seconds < 1 ? "< 1 s" : Math.round(seconds) + " s";
     return (
@@ -147,14 +149,15 @@ export function Activity({
         </h1>
         <div className="flow">
           {s.ids.length - fail.length} de {s.ids.length}{" "}
-          {s.ids.length === 1 ? "acierto" : "aciertos"} ·{" "}
-          {s.answers.filter((x) => x < 0).length} omitidas ·{" "}
+          {s.ids.length - fail.length === 1 ? "acierto" : "aciertos"} ·{" "}
+          {s.answers.filter((x) => x < 0).length} sin responder ·{" "}
           {Math.round((s.done - s.start) / 1000)} s
         </div>
         <p>
           Se conserva la primera entrega confirmada de este intento. Los
           intentos diferentes se añaden a tu historial.
         </p>
+        {exam && <Report42 p={p} s={s} go={go} launch={launch} />}
         {slow && s.ids.length > 1 && (
           <section className="panel">
             <small>
@@ -167,6 +170,7 @@ export function Activity({
               )}{" "}
               en promedio
             </h2>
+            <p>Mediana · {duration(median)}</p>
             <p>
               {timed.length > 1
                 ? "La que más tiempo tomó"
@@ -210,7 +214,7 @@ export function Activity({
           </button>
           <button onClick={() => go("Progreso")}>Ver progreso</button>
         </div>
-        {!desk && (
+        {!desk && !exam && (
           <p>
             {[...new Set(s.ids.map((i) => item4(i).unit))]
               .map((t) => {
@@ -244,8 +248,16 @@ export function Activity({
             ) : (
               <>
                 {i >= 300 && <p>{deep[i - 300].doc.note}</p>}
+                <small>
+                  {difficulty(i, bank[i]?.level)} · Pregunta {n + 1}
+                </small>
                 <p>{item4(i).task}</p>
-                <Explanation id={i} a={s.answers[n]} offset={s.order[n]} />
+                <Explanation
+                  edition={s.edition}
+                  id={i}
+                  a={s.answers[n]}
+                  offset={s.order[n]}
+                />
                 {i < 300 && (
                   <>
                     <button
@@ -274,63 +286,34 @@ export function Activity({
   }
   return (
     <>
-      <div className="spread">
-        <h2>
-          {s.mode}{" "}
-          {s.mode === "Integral" ? "· Bloque " + (1 + Math.floor(k / 10)) : ""}{" "}
-          · {k + 1} de {s.ids.length}
-        </h2>
-        {!!s.end && (
-          <strong>
-            <Clock /> {Math.floor(left(s.end, now) / 60)} min{" "}
-            {left(s.end, now) % 60} s
-          </strong>
-        )}
-      </div>
-      {exam && (
-        <div className="spread">
-          <span>
-            {!s.end ? "Sin reloj · " : ""}
-            {s.answers.filter((x) => x >= 0).length} respondidas ·{" "}
-            {s.answers.filter((x) => x < 0).length} pendientes
-          </span>
-          <button
-            onClick={() => {
-              if (
-                confirm(
-                  "¿Abandonar este examen? Se conservarán las respuestas sin calificar. No podrás continuar el intento.",
-                )
-              ) {
-                change(p, (d) => {
-                  d.runs[s.rid].abandoned = true;
-                });
-                go("Simulacros");
-              }
-            }}
-          >
-            Abandonar
-          </button>
-        </div>
-      )}
-      <progress
-        aria-label="Preguntas respondidas"
-        max={s.ids.length}
-        value={s.answers.filter((x) => x >= 0).length}
-      />
-      {exam && (
-        <div className="row">
-          {s.ids.map((i, n) => (
-            <button
-              className="num"
-              key={i}
-              aria-pressed={k === n}
-              onClick={() => move(n)}
-            >
-              {n + 1}
-              {s.marks.includes(i) ? " ⚑" : s.answers[n] >= 0 ? " ✓" : ""}
-            </button>
-          ))}
-        </div>
+      {exam ? (
+        <ExamBar
+          s={s}
+          move={move}
+          documentOpen={!tab}
+          toggleDocument={() => {
+            T(!tab);
+            window.scrollTo(0, 0);
+          }}
+          onSubmit={() => finish(s)}
+          onAbandon={() => {
+            change(p, (d) => {
+              if (!d.runs[s.rid].done) d.runs[s.rid].abandoned = true;
+            });
+            go("Simulacros");
+          }}
+        />
+      ) : (
+        <>
+          <h2>
+            {s.mode} · {k + 1} de {s.ids.length}
+          </h2>
+          <progress
+            aria-label="Preguntas respondidas"
+            max={s.ids.length}
+            value={s.answers.filter((x) => x >= 0).length}
+          />
+        </>
       )}
       <div className="split">
         <aside className={tab ? "hide" : ""}>
@@ -401,9 +384,11 @@ export function Activity({
           )}
         </aside>
         <div>
-          <button className="mobile" onClick={() => T(!tab)}>
-            {tab ? "Documento" : "Pregunta"}
-          </button>
+          {!exam && (
+            <button className="mobile" onClick={() => T(!tab)}>
+              {tab ? "Documento" : "Pregunta"}
+            </button>
+          )}
           <div className={tab ? "" : "smallHide"}>
             {desk ? (
               !answered ? (
@@ -441,9 +426,7 @@ export function Activity({
                     {exam ? "Marcar" : "Favorito"}
                   </button>
                 </div>
-                {id >= 300 && (
-                  <p className="mobile">{deep[id - 300].doc.note}</p>
-                )}
+
                 <h3>{q.task}</h3>
                 {!exam && (
                   <button
@@ -458,18 +441,42 @@ export function Activity({
                     Ver el documento
                   </button>
                 )}
-                {!answered && (
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={!!s.sure[k]}
-                      onChange={() => {
-                        s.sure[k] = !s.sure[k];
-                        save();
-                      }}
-                    />{" "}
-                    Seguridad alta (opcional)
-                  </label>
+                {exam ? (
+                  <div className="confidence42">
+                    <span>Confianza</span>
+                    {(["alta", "baja"] as const).map((v) => (
+                      <button
+                        key={v}
+                        aria-pressed={
+                          s.confidence?.[k] === v ||
+                          (!s.confidence?.[k] && s.sure[k] && v === "alta")
+                        }
+                        onClick={() => {
+                          s.confidence ??= {};
+                          if (s.confidence[k] === v) delete s.confidence[k];
+                          else s.confidence[k] = v;
+                          s.sure[k] = s.confidence[k] === "alta";
+                          save();
+                        }}
+                      >
+                        {v === "alta" ? "Alta" : "Baja"}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  !answered && (
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={!!s.sure[k]}
+                        onChange={() => {
+                          s.sure[k] = !s.sure[k];
+                          save();
+                        }}
+                      />{" "}
+                      Seguridad alta (opcional)
+                    </label>
+                  )
                 )}
                 {[0, 1, 2].map((n) => {
                   const i = (n + s.order[k]) % 3;
@@ -534,21 +541,19 @@ export function Activity({
                 )}
               </section>
             )}
-            <div className="row">
-              {exam && k > 0 && (
-                <button onClick={() => move(k - 1)}>Anterior</button>
-              )}
-              {(answered || exam) && k < s.ids.length - 1 && (
-                <button className="primary" onClick={() => move(k + 1)}>
-                  Siguiente <ArrowRight />
-                </button>
-              )}
-              {(exam || (answered && k === s.ids.length - 1)) && (
-                <button className="primary" onClick={() => finish(s)}>
-                  Entregar
-                </button>
-              )}
-            </div>
+            {!exam && answered && (
+              <div className="row">
+                {k < s.ids.length - 1 ? (
+                  <button className="primary" onClick={() => move(k + 1)}>
+                    Siguiente <ArrowRight />
+                  </button>
+                ) : (
+                  <button className="primary" onClick={() => finish(s)}>
+                    Entregar
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -558,13 +563,16 @@ export function Activity({
 export function Explanation({
   id,
   a,
+  edition,
   offset = 0,
 }: {
   id: number;
   a: number;
+  edition?: number;
   offset?: number;
 }) {
-  const q = item4(id);
+  const q =
+    id >= 300 ? editionCases(edition)[id - 300] : question42(id, edition);
   return (
     <div role="status" className="explain4">
       {a < 0 && <p>Sin responder</p>}

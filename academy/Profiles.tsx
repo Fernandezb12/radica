@@ -1,3 +1,4 @@
+import { ask } from "./dialog42";
 import release from "../release.json";
 import { useState, useEffect } from "react";
 import { QRCodeSVG } from "qrcode.react";
@@ -481,9 +482,9 @@ export function Profiles({ go, initial }: { go: Go; initial: string }) {
     }
     if (
       recover &&
-      !confirm(
+      !(await ask(
         "Se vinculará todo el historial del perfil y se reemplazará el código anterior. ¿Recuperar?",
-      )
+      ))
     )
       return;
     W(true);
@@ -864,11 +865,11 @@ export function Settings({ p, go }: { p: Profile; go: Go }) {
                 .map((x) => (
                   <button
                     key={x.id}
-                    onClick={() => {
+                    onClick={async () => {
                       if (
-                        !confirm(
+                        !(await ask(
                           "¿Es tu historial y deseas añadirlo a este perfil? Se sincronizará en el servidor.",
-                        )
+                        ))
                       )
                         return;
                       change(p, (d) => {
@@ -945,7 +946,7 @@ export function Settings({ p, go }: { p: Profile; go: Go }) {
           onClick={() =>
             run(async () => {
               if (
-                confirm("¿Quitar el perfil de este equipo?") &&
+                (await ask("¿Quitar el perfil de este equipo?")) &&
                 (await discard(p))
               )
                 go("Inicio");
@@ -968,12 +969,15 @@ export function Settings({ p, go }: { p: Profile; go: Go }) {
                     "Sincroniza y respalda los pendientes antes de eliminar el perfil.",
                   );
                 if (
-                  !confirm(
+                  !(await ask(
                     "¿Eliminar definitivamente el perfil sincronizado y su historial?",
-                  )
+                  ))
                 )
                   return;
-                const guard = prompt("Confirma con tu código de recuperación");
+                const guard = await ask(
+                  "Confirma con tu código de recuperación",
+                  true,
+                );
                 if (!guard) return;
                 await call("delete", { code: guard.trim().toUpperCase() });
                 if (await discard(p, true)) go("Inicio");
@@ -1000,7 +1004,7 @@ export function Settings({ p, go }: { p: Profile; go: Go }) {
                   onClick={() =>
                     run(async () => {
                       if (
-                        confirm(
+                        await ask(
                           "¿Revocar este equipo? La copia sin conexión no se borrará a distancia.",
                         )
                       ) {
@@ -1079,9 +1083,9 @@ export function Settings({ p, go }: { p: Profile; go: Go }) {
                 onClick={() =>
                   run(async () => {
                     if (
-                      !confirm(
+                      !(await ask(
                         "Se invalidará el código anterior. ¿Generar uno nuevo?",
-                      )
+                      ))
                     )
                       return;
                     S((await call("rotate")).secret!);

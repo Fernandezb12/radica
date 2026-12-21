@@ -1,6 +1,17 @@
+import { ask } from "./dialog42";
 import { local } from "./sync.ts";
 import { useEffect, useState } from "react";
-import { boot, read, write, persist, pick, remove, edit } from "./store.ts";
+import {
+  journalPrefix,
+  sandbox,
+  boot,
+  read,
+  write,
+  persist,
+  pick,
+  remove,
+  edit,
+} from "./store.ts";
 import {
   merge,
   flatten,
@@ -37,7 +48,7 @@ let status = "",
   retries = 0;
 const chan =
   typeof BroadcastChannel === "function"
-    ? new BroadcastChannel("radica3-change")
+    ? new BroadcastChannel(sandbox ? "ensayo42" : "radica3-change")
     : null;
 const listeners = new Set<() => void>();
 export function notify() {
@@ -73,7 +84,7 @@ export function change(p: Profile, fn: (p: Profile["data"]) => void) {
     if (temp) schedule();
     return;
   }
-  const journal = "radica3-write-" + events[0].id;
+  const journal = journalPrefix + events[0].id;
   try {
     localStorage.setItem(journal, JSON.stringify({ id: current.id, events }));
   } catch {
@@ -131,11 +142,12 @@ export async function synchronize() {
         apply(current, reply);
         validate(current);
         if (
-          current.queue.length &&
-          reply.sent.length < 80 &&
+          reply.sent.some((id) => !reply.ack.includes(id)) &&
           reply.events.length < 200
         )
-          throw Error("Conflicto o dato inválido. Respalda los pendientes");
+          throw Error(
+            "No se confirmaron todos los cambios. Guarda una copia antes de reintentar",
+          );
         if (reply.events.length === 200 || current.queue.length) schedule();
       }
     } else {
@@ -143,7 +155,8 @@ export async function synchronize() {
       await pending;
       if (saved && active === current.id && !writing.has(current.id)) {
         const latest = await read(current.id);
-        if (latest) refresh(latest);
+        if (latest && !writing.has(current.id) && active === current.id)
+          refresh(latest);
         if (saved.cursor !== current.cursor || saved.last !== current.last)
           chan?.postMessage(current.id);
       }
@@ -217,6 +230,7 @@ function watch() {
       if (temp || demo) return;
       await pending;
       const p = await read(id);
+      if (writing.has(id)) return;
       if (p) refresh(p);
       else {
         profiles = profiles.filter((x) => x.id !== id);
@@ -288,6 +302,12 @@ export function useAcademy() {
     },
   };
 }
+export async function refreshAttempt(id: string) {
+  await pending;
+  if (demo || temp || active !== id) return;
+  const saved = await read(id);
+  if (saved && !writing.has(id) && active === id) refresh(saved);
+}
 export async function select(id: string) {
   if (!temp && !demo) await pick(id);
   active = id;
@@ -354,9 +374,9 @@ export async function discard(p: Profile, cloud = false) {
       if (!temp && !(e instanceof Error && e.message.includes("Acceso")))
         throw e;
       if (
-        !confirm(
+        !(await ask(
           "No se confirmó la desvinculación. ¿Quitar solo la copia local?",
-        )
+        ))
       )
         return false;
     }

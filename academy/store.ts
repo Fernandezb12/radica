@@ -9,7 +9,9 @@ import {
   type Profile,
   type Event,
 } from "./model.ts";
-const store = openDB("radica-academia-v3", 1, {
+export const sandbox = new URLSearchParams(location.search).has("prueba");
+export const journalPrefix = sandbox ? "ensayo42-write-" : "radica3-write-";
+const store = openDB(sandbox ? "radica-prueba42" : "radica-academia-v3", 1, {
   upgrade(db) {
     db.createObjectStore("profiles");
     db.createObjectStore("settings");
@@ -17,7 +19,7 @@ const store = openDB("radica-academia-v3", 1, {
 });
 export async function boot() {
   const db = await store;
-  const raw = await get("radica");
+  const raw = sandbox ? null : await get("radica");
   // Snapshot the original queue once per owner before replay or synchronization.
   const before = db.transaction(["settings", "profiles"], "readwrite");
   const settings = before.objectStore("settings");
@@ -50,7 +52,7 @@ export async function boot() {
     invalid = await s.get("invalid");
   await tx.done;
   for (const name of Object.keys(localStorage).filter((k) =>
-    k.startsWith("radica3-write-"),
+    k.startsWith(journalPrefix),
   )) {
     const entry = JSON.parse(localStorage.getItem(name) ?? "null");
     if (entry && (await db.get("profiles", entry.id))) {
@@ -98,6 +100,20 @@ export async function edit(id: string, fn: (p: Profile) => void) {
 }
 export function persist(id: string, events: Event[]) {
   return edit(id, (p) => {
-    for (const e of events) merge(p, e, true);
+    for (const e of events) {
+      const stored = p.events[e.key];
+      if (stored?.id === e.id || p.queue.some((x) => x.id === e.id)) continue;
+      if (stored && stored.rev >= e.rev && e.key.startsWith("runs:")) {
+        if (
+          stored.rev > e.rev &&
+          p.queue.some((x) => x.key === e.key && x.rev === e.rev)
+        )
+          continue;
+        throw Error(
+          "Otra pestaña modificó el intento. La copia de recuperación se conserva.",
+        );
+      }
+      merge(p, e, true);
+    }
   });
 }

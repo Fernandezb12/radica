@@ -1,3 +1,5 @@
+import { sandbox } from "./academy/store";
+
 import { Radi } from "./academy/Radi.tsx";
 import { Aula } from "./academy/Aula.tsx";
 import { ClassicArt, useClassicArt, Guide, sound } from "./academy/Visual.tsx";
@@ -20,7 +22,12 @@ import {
   Settings,
   Profiles,
 } from "./academy/Profiles.tsx";
-import { change, installation, useAcademy } from "./academy/controller.ts";
+import {
+  change,
+  installation,
+  useAcademy,
+  refreshAttempt,
+} from "./academy/controller.ts";
 import { exam, stats, uid, type RecordRun } from "./academy/model.ts";
 import { Activity, type Launch } from "./academy/Activity.tsx";
 import {
@@ -38,12 +45,17 @@ import "./style.css";
 import "./academy/design.css";
 import "./academy/aula.css";
 import "./academy/colibri.css";
+import "./academy/focus.css";
 import { SyncPanel } from "./academy/SyncPanel";
 const nav = ["Hoy", "Ruta", "Oficina", "Simulacros", "Progreso"];
 let qr = location.hash.startsWith("#vincular=") ? location.hash.slice(10) : "";
 let activation = location.hash.startsWith("#activar=")
   ? location.hash.slice(9)
   : "";
+if (sandbox) {
+  activation = "";
+  qr = "";
+}
 if (activation) history.replaceState(null, "", "#Activar");
 if (qr) history.replaceState(null, "", "#Perfiles");
 function route() {
@@ -53,7 +65,7 @@ function route() {
     return "";
   }
 }
-function UpdateNotice() {
+function UpdateNotice({ defer }: { defer: boolean }) {
   const [worker, setWorker] = useState<ServiceWorker | null>(null);
   useEffect(() => {
     if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
@@ -83,7 +95,7 @@ function UpdateNotice() {
       active = false;
     };
   }, []);
-  return worker ? (
+  return worker && !defer ? (
     <div className="notice" role="status">
       Hay una versión nueva. Termina tu actividad antes de actualizar.{" "}
       <button
@@ -108,7 +120,9 @@ function UpdateNotice() {
 function App() {
   const [guestTheme, setGuestTheme] = useState<"light" | "dark" | "auto">(
     () => {
-      const t = localStorage.getItem("radica:theme");
+      const t = localStorage.getItem(
+        sandbox ? "ensayo42:theme" : "radica:theme",
+      );
       return t === "dark" || t === "auto" ? t : "light";
     },
   );
@@ -131,6 +145,38 @@ function App() {
     list.find(own) ??
     list[0];
   const locked = !!current && exam(current);
+  const [lease, setLease] = useState("");
+  const runId = locked && current && own(current) ? current.rid : "";
+  useEffect(() => {
+    if (!runId) {
+      setLease("");
+      return;
+    }
+    if (!navigator.locks) {
+      setLease(runId);
+      return;
+    }
+    let alive = true,
+      release = () => {};
+    const hold = new Promise<void>((r) => {
+      release = r;
+    });
+    void navigator.locks.request("radica-attempt-" + runId, async () => {
+      if (!alive) return;
+      try {
+        if (p) await refreshAttempt(p.id);
+      } catch {
+        /* The in-memory copy remains available when storage fails. */
+      }
+      if (!alive) return;
+      setLease(runId);
+      await hold;
+    });
+    return () => {
+      alive = false;
+      release();
+    };
+  }, [runId]);
   const record = p?.data.runs[a] ?? current;
   const key =
     name === "Cursos" ? "Ruta" : name === "Inicio" || !name ? "Hoy" : name;
@@ -156,17 +202,7 @@ function App() {
   function finish(s: RecordRun, auto = false) {
     if (!p || s.done || p.data.runs[s.rid]?.done || (!own(s) && exam(s)))
       return;
-    if (
-      !auto &&
-      (exam(s) || s.answers.includes(-1)) &&
-      !confirm(
-        s.answers.filter((x) => x >= 0).length +
-          " respondidas. Quedan " +
-          s.answers.filter((x) => x === -1).length +
-          " sin responder. ¿Entregar?",
-      )
-    )
-      return;
+    if (exam(s) && lease !== s.rid) return;
     change(p, (d) => {
       const r = d.runs[s.rid];
       if (!r.done) {
@@ -180,14 +216,15 @@ function App() {
     window.scrollTo(0, 0);
   }
   useEffect(() => {
-    if (!current?.end || !own(current)) return;
+    if (!current?.end || !own(current) || (locked && lease !== current.rid))
+      return;
     const tick = () => {
       if (Date.now() >= current.end) finish(current, true);
     };
     tick();
     const t = setInterval(tick, 500);
     return () => clearInterval(t);
-  }, [p?.id, current?.rid, current?.end]);
+  }, [p?.id, current?.rid, current?.end, lease]);
   const launch: Launch = (mode, ids, min = 0, lesson) => {
     if (
       !p ||
@@ -206,6 +243,7 @@ function App() {
     change(p, (d) => {
       d.runs[rid] = {
         rid,
+        edition: 42,
         mode,
         lesson,
         job: j,
@@ -246,6 +284,16 @@ function App() {
     </button>
   ) : null;
   function content() {
+    if (runId && lease !== runId)
+      return (
+        <section className="panel">
+          <h2>Intento protegido</h2>
+          <p>
+            Si está abierto en otra pestaña, continúa allí. Al cerrarla podrás
+            seguir aquí.
+          </p>
+        </section>
+      );
     if (locked && (!["Actividad"].includes(name) || record !== current))
       return (
         <section className="panel">
@@ -329,105 +377,124 @@ function App() {
     <ClassicArt.Provider value={classic}>
       <div
         className={
-          "app " + (pref?.reduce ? "reduce " : "") + (p ? "signed" : "visitor")
+          "app " +
+          (locked ? "focus42 " : "") +
+          (pref?.reduce ? "reduce " : "") +
+          (p ? "signed" : "visitor")
         }
       >
-        <header>
-          <div className="bar">
-            <button className="brand" onClick={() => go(p ? "Hoy" : "Inicio")}>
-              <img
-                width="38"
-                height="38"
-                className="bird41"
-                src={
-                  classic
-                    ? "./aula/webp/radi-saluda-144.webp"
-                    : "./colibri/radi-96.webp"
-                }
-                alt=""
-              />
-              Radica
-            </button>
-            {p && (
-              <nav>
-                {[
-                  House,
-                  Map,
-                  BriefcaseBusiness,
-                  ClipboardCheck,
-                  ChartNoAxesColumn,
-                ].map((I, i) => (
-                  <button
-                    key={i}
-                    aria-current={nav[i] === key ? "page" : undefined}
-                    onClick={() => go(nav[i])}
-                  >
-                    <I />
-                    {nav[i]}
-                  </button>
-                ))}
-              </nav>
-            )}
-            <span id="dock4" ref={dockAt} />
-            <button
-              className="lib"
-              onClick={() => go("Biblioteca")}
-              aria-label="Biblioteca"
-            >
-              <LibraryBig />
-              <span>Biblioteca</span>
-            </button>
-            {p ? (
+        {!locked && (
+          <header>
+            <div className="bar">
               <button
-                className="me"
-                aria-label="Mi perfil"
-                onClick={() => go("Perfil")}
+                className="brand"
+                onClick={() => go(p ? "Hoy" : "Inicio")}
               >
-                <Avatar n={pref!.avatar} />
-                <span>Mi perfil</span>
+                <img
+                  width="38"
+                  height="38"
+                  className="bird41"
+                  src={
+                    classic
+                      ? "./aula/webp/radi-saluda-144.webp"
+                      : "./colibri/radi-96.webp"
+                  }
+                  alt=""
+                />
+                Radica
               </button>
-            ) : (
-              <button className="primary" onClick={() => go("Crear")}>
-                Crear cuenta
+              {p && (
+                <nav>
+                  {[
+                    House,
+                    Map,
+                    BriefcaseBusiness,
+                    ClipboardCheck,
+                    ChartNoAxesColumn,
+                  ].map((I, i) => (
+                    <button
+                      key={i}
+                      aria-current={nav[i] === key ? "page" : undefined}
+                      onClick={() => go(nav[i])}
+                    >
+                      <I />
+                      {nav[i]}
+                    </button>
+                  ))}
+                </nav>
+              )}
+              <span id="dock4" ref={dockAt} />
+              <button
+                className="lib"
+                onClick={() => go("Biblioteca")}
+                aria-label="Biblioteca"
+              >
+                <LibraryBig />
+                <span>Biblioteca</span>
               </button>
-            )}
-          </div>
-        </header>
-        <main>
-          <UpdateNotice />
-          {!["Editar", "Crear"].includes(key) && (
-            <div
-              className="theme42"
-              role="group"
-              aria-label="Tema de la página"
-            >
-              <span>Tema</span>
-              {(["light", "dark", "auto"] as const).map((t, i) => (
+              {p ? (
                 <button
-                  key={t}
-                  aria-pressed={theme === t}
-                  onClick={() => {
-                    if (p)
-                      change(p, (d) => {
-                        d.pref.theme = t;
-                      });
-                    else {
-                      setGuestTheme(t);
-                      localStorage.setItem("radica:theme", t);
-                    }
-                  }}
+                  className="me"
+                  aria-label="Mi perfil"
+                  onClick={() => go("Perfil")}
                 >
-                  {["Claro", "Oscuro", "Auto"][i]}
+                  <Avatar n={pref!.avatar} />
+                  <span>Mi perfil</span>
                 </button>
-              ))}
+              ) : (
+                <button className="primary" onClick={() => go("Crear")}>
+                  Crear cuenta
+                </button>
+              )}
+            </div>
+          </header>
+        )}
+        <main>
+          <UpdateNotice defer={!!current || key === "Dupla"} />
+          {sandbox && !locked && (
+            <div className="notice">
+              Modo de prueba · Historial separado en este navegador.{" "}
+              <a href="./">Volver a Radica</a>
             </div>
           )}
+          {!locked &&
+            key !== "Actividad" &&
+            !["Editar", "Crear"].includes(key) && (
+              <div
+                className="theme42"
+                role="group"
+                aria-label="Tema de la página"
+              >
+                <span>Tema</span>
+                {(["light", "dark", "auto"] as const).map((t, i) => (
+                  <button
+                    key={t}
+                    aria-pressed={theme === t}
+                    onClick={() => {
+                      if (p)
+                        change(p, (d) => {
+                          d.pref.theme = t;
+                        });
+                      else {
+                        setGuestTheme(t);
+                        localStorage.setItem(
+                          sandbox ? "ensayo42:theme" : "radica:theme",
+                          t,
+                        );
+                      }
+                    }}
+                  >
+                    {["Claro", "Oscuro", "Auto"][i]}
+                  </button>
+                ))}
+              </div>
+            )}
           {message && (
             <p role="alert" className="notice">
               {message} <button onClick={clear}>Cerrar</button>
             </p>
           )}
-          {p && (
+          {p && !locked && (
             <div className="spread strip">
               <select
                 aria-label="Cambiar cargo"
@@ -473,7 +540,6 @@ function App() {
             "Activar",
             "Muestra",
           ].includes(key) &&
-          !(key === "Actividad" && record?.mode === "Profundo") &&
           dock && (
             <Radi
               dock={dock}

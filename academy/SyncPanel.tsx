@@ -3,20 +3,22 @@ import { Cloud, CloudOff } from "lucide-react";
 import type { Profile } from "./model";
 import { local, configured } from "./sync";
 import { synchronize } from "./controller";
-import { read, snapshot } from "./store";
+import { journalPrefix, read, snapshot } from "./store";
 export function SyncPanel({
   p,
   label,
+  compact = false,
   temp,
 }: {
   p: Profile;
   label: string;
+  compact?: boolean;
   temp: string;
 }) {
   const box = useRef<HTMLDialogElement>(null);
   async function save() {
     const journal = Object.keys(localStorage)
-      .filter((k) => k.startsWith("radica3-write-"))
+      .filter((k) => k.startsWith(journalPrefix))
       .flatMap((k) => {
         try {
           const v = JSON.parse(localStorage[k]);
@@ -59,7 +61,21 @@ export function SyncPanel({
       >
         {p.queue.length || !navigator.onLine ? <CloudOff /> : <Cloud />}
         {temp ? "Sesión temporal · " : ""}
-        {label}
+        {compact
+          ? /Conflicto|revisión|confirmar/.test(label)
+            ? "Revisar"
+            : !navigator.onLine
+              ? "Sin red"
+              : p.queue.length
+                ? "En cola"
+                : label.includes("Guardando")
+                  ? "Guardando"
+                  : label.includes("Sincronizando")
+                    ? "Enviando"
+                    : p.cloud && p.last
+                      ? "Al día"
+                      : "Local"
+          : label}
       </button>
       <dialog className="panel backup41" ref={box} aria-label="Sincronización">
         <small>Sincronización · {p.data.pref.name}</small>

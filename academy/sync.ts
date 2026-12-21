@@ -1,5 +1,5 @@
 import { merge, validate, profile, type Profile, type Event } from "./model.ts";
-import { read, edit } from "./store.ts";
+import { sandbox, read, edit } from "./store.ts";
 
 import { z } from "zod";
 const base = import.meta.env.VITE_SUPABASE_URL,
@@ -11,14 +11,15 @@ export const hosted =
   location.hostname.endsWith(".github.io") &&
   location.pathname.startsWith("/radica/");
 export const configured =
-  hosted ||
-  local ||
-  Boolean(
-    base &&
-    (/^https:\/\//.test(base) ||
-      (import.meta.env.DEV && base === "http://127.0.0.1:54321")) &&
-    key?.startsWith("sb_publishable_"),
-  );
+  !sandbox &&
+  (hosted ||
+    local ||
+    Boolean(
+      base &&
+      (/^https:\/\//.test(base) ||
+        (import.meta.env.DEV && base === "http://127.0.0.1:54321")) &&
+      key?.startsWith("sb_publishable_"),
+    ));
 const result = z.object({
   profile: z.uuid().optional(),
   error: z.string().optional(),
@@ -56,6 +57,7 @@ export async function transport(
   signal: AbortSignal,
   temp?: string,
 ) {
+  if (sandbox) throw Error("Prueba aislada");
   let device: string | undefined;
   if (hosted) {
     if (temp) {
@@ -206,7 +208,7 @@ export async function exchange(p: Profile, temp?: string) {
   );
   if (!response.events || !response.time) throw Error("Sin confirmación");
   return {
-    sent,
+    sent: sent.map((e) => e.id),
     invalid,
     ack: response.ack ?? response.events.map((e) => e.id),
     events: response.events as (Event & { seq: number })[],
@@ -252,15 +254,21 @@ export async function sync(id: string) {
     for (let i = 0; i < 30; i++) {
       const reply = await exchange(p);
       p = await edit(id, (current) => apply(current, reply));
-      if (reply.events.length < 200 && reply.sent.length < 80 && p.queue.length)
+      // Only the batch that was actually sent can be rejected. More writes
+      // may have reached IndexedDB while the response was in flight.
+      const waiting = new Set(p.queue.map((e) => e.id));
+      const rejected = reply.sent.filter((id) => waiting.has(id));
+      if (reply.invalid && !reply.sent.length)
         throw Error(
-          reply.invalid
-            ? "Dato inválido. Respalda la cola para revisarla"
-            : "Conflicto de versiones. Se conservan los cambios sin confirmar",
+          "Hay un cambio que no se pudo leer. Descarga una copia para revisarlo.",
         );
+      if (rejected.length && reply.events.length < 200) {
+        if (reply.ack.some((id) => reply.sent.includes(id))) continue;
+        throw Error(
+          "Conflicto entre copias. Conservamos tus cambios. Descarga un respaldo antes de reintentar.",
+        );
+      }
       if (!p.queue.length && reply.events.length < 200) break;
-      if (p.queue.length && !reply.ack.length && reply.events.length < 200)
-        throw Error("Conflicto de versiones. Respalda los pendientes");
     }
     return p;
   });

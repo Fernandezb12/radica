@@ -178,9 +178,10 @@ export function Modes({
         <small>Repaso</small>
         <h3>Recupera lo aprendido</h3>
         <p>
-          {doubts.length} disponibles sin «Seguridad alta» en tu última
-          respuesta. Hasta 10 por bloque, sin reloj, con ayuda y corrección
-          inmediata.
+          {doubts.length}{" "}
+          {doubts.length === 1 ? "caso disponible" : "casos disponibles"} sin
+          confianza alta en tu última respuesta. Hasta 10 por bloque, sin reloj,
+          con ayuda y corrección inmediata.
         </p>
         <div className="row">
           <button onClick={() => go("Progreso")}>Elegir repaso</button>
@@ -271,7 +272,8 @@ export function Evolution({ p, go }: Pick<Props, "p" | "go">) {
         {median === null
           ? "Todavía sin datos"
           : median + " s en " + n + " respuestas medidas"}{" "}
-        · {s.better} errores recuperados
+        · {s.better}{" "}
+        {s.better === 1 ? "error recuperado" : "errores recuperados"}
       </p>
       <details>
         <summary>Comparar nuevos y repasos</summary>

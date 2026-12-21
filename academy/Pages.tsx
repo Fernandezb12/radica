@@ -525,7 +525,14 @@ export function Practice({
     seen = stats(p.data).rows.map((h) => h.id);
   return (
     <>
-      <h1>Simulacros</h1>
+      <div className="spread">
+        <h1>Simulacros</h1>
+        {!location.search.includes("prueba") && (
+          <a href="?prueba=1" target="_blank" rel="noreferrer">
+            Probar sin afectar mi progreso ↗
+          </a>
+        )}
+      </div>
       {resume}
       <Modes
         p={p}
@@ -598,7 +605,7 @@ export function Practice({
                 launch(
                   "Diagnóstico",
                   select(
-                    all.map((q) => q.id),
+                    all.filter((q) => q.level <= 2).map((q) => q.id),
                     9,
                     seen,
                   ),

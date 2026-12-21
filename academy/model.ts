@@ -38,6 +38,8 @@ const run = session
       owner: z.string().max(60),
       rid: z.uuid(),
       abandoned: z.boolean().optional(),
+      confidence: z.record(z.string(), z.enum(["alta", "baja"])).optional(),
+      edition: z.number().optional(),
     }),
   )
   .refine(

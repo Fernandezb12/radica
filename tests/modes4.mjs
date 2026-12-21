@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const url = "http://127.0.0.1:4193/radica/",
-  b = await chromium.launch({ channel: "chrome" });
+  b = await chromium.launch({ channel: "msedge" });
 const problems = [];
 try {
   const p = await b.newPage({ viewport: { width: 390, height: 860 } });
@@ -13,6 +13,7 @@ try {
   await p.goto(url);
   await click("Empezar");
   await click("Usar solo en este dispositivo");
+  await click("Entendido");
   for (const [name, n] of [
     ["Iniciar rápido", 10],
     ["Iniciar profundo", 15],
@@ -29,11 +30,15 @@ try {
       .first()
       .waitFor();
     assert.equal(await p.locator(".radiButton,.understand").count(), 0);
-    await click("Ruta");
+    await p.evaluate(() => (location.hash = "Ruta"));
     await p.getByText(/Las ayudas estarán/).waitFor();
     await p.getByRole("button", { name: /Continuar ·/ }).click();
     await click("Entregar");
-    await p.getByText(n - 1 + " omitidas").waitFor();
+    await click("Confirmar entrega");
+    await p
+      .getByText(new RegExp(n - 1 + " sin responder"))
+      .first()
+      .waitFor();
     console.log(name, "OK");
   }
   await click("Progreso");

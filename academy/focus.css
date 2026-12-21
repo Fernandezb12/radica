@@ -1,0 +1,251 @@
+.app.focus42 main {
+  padding: 0 16px calc(98px + env(safe-area-inset-bottom));
+  max-width: 1150px;
+  margin: auto;
+}
+.app.focus42 .screen {
+  animation: none;
+  transform: none;
+  overflow: visible;
+}
+.examBar,
+.foot42 {
+  background: var(--paper);
+  z-index: 10;
+  box-shadow: 0 3px 15px #14263312;
+}
+.examBar {
+  position: sticky;
+  top: 0;
+  margin: 0 -16px 16px;
+  padding: calc(9px + env(safe-area-inset-top)) 16px 9px;
+  border-bottom: 1px solid var(--line);
+}
+.row42,
+.score42,
+.confidence42,
+.foot42,
+.metric42 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.row42,
+.metric42 {
+  justify-content: space-between;
+}
+.row42 strong,
+.row42 b {
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.app .examBar button,
+.app .confidence42 button,
+.focus42 .sheet .spread button {
+  font-size: 0.86rem;
+  min-height: 36px;
+  padding: 5px 10px;
+  gap: 5px;
+  border-radius: 10px;
+}
+.app .examBar .sync {
+  margin: 0;
+  max-width: 35%;
+  color: var(--green);
+}
+.examBar progress {
+  width: 100%;
+  height: 6px;
+  margin: 6px 0;
+  display: block;
+}
+.app .foot42 {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  justify-content: center;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+.app .foot42 button {
+  min-height: 46px;
+  flex: 1;
+  max-width: 215px;
+  padding: 9px 3px;
+  font-size: 0.95rem;
+}
+.app .modal42 {
+  color: var(--ink);
+  background: var(--paper);
+  margin: auto;
+  width: min(500px, 94vw);
+  max-height: 88dvh;
+  overflow: auto;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+}
+.modal42::backdrop {
+  background: #061f2ac2;
+}
+.metrics42,
+.map42 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 16px 0;
+}
+.metrics42 div,
+.rec42 {
+  background: var(--mint);
+  padding: 14px;
+  border-radius: 14px;
+}
+.metrics42 div {
+  text-align: center;
+  font-size: 0.84rem;
+  padding: 12px 2px;
+}
+.metrics42 strong {
+  display: block;
+  font-size: 1.65rem;
+  color: var(--green);
+}
+.map42 {
+  grid-template-columns: repeat(auto-fit, minmax(57px, 1fr));
+}
+.app .map42 button {
+  padding: 8px 0;
+}
+.map42 [data-done="true"] {
+  background: var(--mint);
+}
+.map42 [aria-current="step"] {
+  outline: 2px solid var(--green);
+}
+.confidence42 {
+  margin-block: 10px;
+  font-size: 0.91rem;
+}
+.app .confidence42 [aria-pressed="true"] {
+  background: #006450;
+  color: white;
+}
+.app .focus42 .sheet,
+.focus42 .split aside {
+  align-self: start;
+}
+.app.focus42 .sheet h3 {
+  margin: 12px 0;
+  font-size: 1.2rem;
+  line-height: 1.38;
+}
+.app.focus42 .sheet .option {
+  margin: 8px 0;
+  padding: 13px;
+  line-height: 1.42;
+}
+.score42 {
+  gap: 18px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+}
+.score42 strong {
+  color: var(--green);
+  font-size: clamp(2rem, 6vw, 3.2rem);
+  letter-spacing: -0.05em;
+}
+.score42 p {
+  margin: 3px 0;
+}
+.result42 .row,
+.metric42 {
+  margin: 12px 0;
+}
+.metric42 span {
+  width: 42%;
+  overflow-wrap: anywhere;
+}
+.metric42 progress {
+  flex: 1;
+  min-width: 40px;
+  width: 30%;
+}
+.app .result42 button {
+  white-space: normal;
+}
+.app .doc42 {
+  display: none;
+}
+@media (max-width: 900px) {
+  .app.focus42 main {
+    padding-inline: 12px;
+  }
+  .app.focus42 .split {
+    display: block;
+  }
+  .app.focus42 .split .smallHide,
+  .app.focus42 .split .hide {
+    display: none;
+  }
+  .app.focus42 .sheet,
+  .app.focus42 .split aside {
+    padding: 14px;
+    border-radius: 18px;
+    margin: 0;
+  }
+  .app .doc42 {
+    display: inline-flex;
+  }
+  .examBar {
+    margin: 0 -12px 10px;
+    padding-inline: 12px;
+  }
+  .row42 {
+    font-size: 0.92rem;
+    gap: 4px;
+  }
+  .app .foot42 {
+    gap: 6px;
+  }
+  .app .foot42 button {
+    font-size: 0.87rem;
+  }
+  .app.focus42 .sheet .spread {
+    margin: 0;
+    gap: 4px;
+  }
+  .app .modal42 {
+    padding: 14px;
+  }
+}
+@media (min-width: 901px) {
+  .app.focus42 .split .hide,
+  .app.focus42 .split .smallHide {
+    display: block;
+  }
+  .app.focus42 .split aside {
+    top: 145px;
+    max-height: calc(100dvh - 240px);
+    overflow: auto;
+  }
+}
+@media (max-width: 360px) {
+  .row42 {
+    font-size: 0.8rem;
+  }
+  .app .examBar button {
+    font-size: 0.8rem;
+    padding: 5px;
+  }
+  .app .foot42 button {
+    font-size: 0.8rem;
+  }
+  .metrics42 div {
+    font-size: 0.75rem;
+  }
+}

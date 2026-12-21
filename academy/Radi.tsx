@@ -1,3 +1,5 @@
+import { question42 } from "./options42";
+import { editionCases } from "./cases42";
 import { createPortal } from "react-dom";
 import { useState, useEffect, useRef } from "react";
 import type { Props } from "./Pages.tsx";
@@ -164,13 +166,36 @@ export function Radi({
     j = p.data.pref.job,
     [section, key] = page.split("/"),
     h = st.errors[0];
+  const deep = editionCases(record?.edition);
+  const [reviewIndex, setReview] = useState<number>();
+  useEffect(() => {
+    const review = (ev: Event) => {
+      const index = (ev as CustomEvent<number>).detail;
+      if (!record?.done || record.ids[index] === undefined) return;
+      setReview(index);
+      O(true);
+      H([]);
+      N("");
+      F(false);
+      const id = record.ids[index],
+        q = id >= 300 ? deep[id - 300] : bank[id];
+      T(("Explícame paso a paso " + q.task).slice(0, 220));
+    };
+    window.addEventListener("radi-review", review);
+    return () => window.removeEventListener("radi-review", review);
+  }, [record]);
+  const position = reviewIndex ?? record?.pos ?? 0;
+  const selected = record?.ids[position];
   const question =
-    record && record.mode !== "Turno"
-      ? bank[record.ids[record.pos]]
+    record && record.mode !== "Turno" && selected !== undefined
+      ? question42(selected, record.edition)
       : undefined;
-  const chosen = record?.answers[record.pos] ?? -1;
+  const chosen = record?.answers[position] ?? -1;
   const unit =
     question?.unit ??
+    (selected !== undefined && selected >= 300
+      ? deep[selected - 300]?.unit
+      : undefined) ??
     (section === "Aula"
       ? Math.max(
           0,
@@ -332,6 +357,37 @@ export function Radi({
         ] as const
       )[intent],
     };
+    if (
+      selected !== undefined &&
+      selected >= 300 &&
+      record?.done &&
+      input.startsWith("Explícame paso a paso")
+    ) {
+      const q = deep[selected - 300];
+      reply.text =
+        q.doc.note +
+        "\n" +
+        (chosen >= 0 ? q.options[chosen].why + "\n" : "") +
+        q.options[0].label +
+        " · " +
+        q.options[0].why;
+    }
+    const reviewed =
+      record?.done && question && input.startsWith("Explícame paso a paso");
+    if (reviewed) {
+      const best = question.options.find((o) => o.ok)!;
+      reply.text =
+        (chosen >= 0
+          ? "Tu elección · " +
+            question.options[chosen].label +
+            " · " +
+            question.options[chosen].why +
+            "\n"
+          : "") +
+        best.label +
+        " · " +
+        best.why;
+    }
     const personal =
       privateText(input) ||
       !!(
@@ -341,12 +397,35 @@ export function Radi({
     const localOnly =
       normative ||
       personal ||
+      (reviewed &&
+        chosen >= 0 &&
+        selected !== undefined &&
+        question.options[chosen].label !==
+          bank[selected].options[chosen].label) ||
       /mi progreso|mis errores|cu[aá]nt[oa]s?.*(aciertos|errores|preguntas)|sincroniz|modo oscuro|modo claro/i.test(
         input,
       );
-    if (input && info.text && (!normative || info.item?.id === "Caso16"))
+    const deepReview =
+      selected !== undefined &&
+      selected >= 300 &&
+      record?.done &&
+      input.startsWith("Explícame paso a paso");
+    if (
+      !deepReview &&
+      !reviewed &&
+      input &&
+      info.text &&
+      (!normative || info.item?.id === "Caso16")
+    )
       reply.text = info.text;
-    else if (input && !normative && !info.text && intent === 0)
+    else if (
+      !deepReview &&
+      !reviewed &&
+      input &&
+      !normative &&
+      !info.text &&
+      intent === 0
+    )
       reply.text =
         "No identifiqué el concepto. ¿Te refieres a " +
         u.topic +
@@ -382,7 +461,7 @@ export function Radi({
     if (personal)
       N("Tu consulta se quedó en este dispositivo. Evita datos personales.");
     F(editorial);
-    if (can && !localOnly && !editorial && navigator.onLine) {
+    if (!deepReview && can && !localOnly && !editorial && navigator.onLine) {
       try {
         const x = await request(
           "radi",
