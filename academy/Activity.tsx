@@ -123,6 +123,20 @@ export function Activity({
       : grade(s.ids[n], s.answers[n]);
   if (s.done) {
     const fail = s.ids.filter((_, i) => !ok(i));
+    const timed = s.ids
+      .flatMap((_, i) => {
+        const seconds = s.seconds?.[i];
+        return s.answers[i] >= 0 &&
+          seconds !== undefined &&
+          Number.isFinite(seconds) &&
+          seconds >= 0
+          ? [{ i, seconds }]
+          : [];
+      })
+      .sort((a, b) => b.seconds - a.seconds);
+    const slow = timed[0];
+    const duration = (seconds: number) =>
+      seconds < 1 ? "< 1 s" : Math.round(seconds) + " s";
     return (
       <>
         <small>
@@ -141,6 +155,40 @@ export function Activity({
           Se conserva la primera entrega confirmada de este intento. Los
           intentos diferentes se añaden a tu historial.
         </p>
+        {slow && s.ids.length > 1 && (
+          <section className="panel">
+            <small>
+              Tiempo hasta la primera respuesta · {timed.length} de{" "}
+              {s.ids.length} con registro
+            </small>
+            <h2>
+              {duration(
+                timed.reduce((sum, t) => sum + t.seconds, 0) / timed.length,
+              )}{" "}
+              en promedio
+            </h2>
+            <p>
+              {timed.length > 1
+                ? "La que más tiempo tomó"
+                : "Respuesta registrada"}{" "}
+              · Pregunta {slow.i + 1} · {duration(slow.seconds)} ·{" "}
+              {ok(slow.i) ? "Acertaste" : "Revisa tu elección"}
+            </p>
+            <button
+              onClick={() => {
+                const target = document.getElementById("decision-" + slow.i);
+                if (target instanceof HTMLDetailsElement) {
+                  target.open = true;
+                  const summary = target.querySelector("summary");
+                  summary?.focus({ preventScroll: true });
+                  summary?.scrollIntoView({ block: "center" });
+                }
+              }}
+            >
+              Revisar pregunta {slow.i + 1}
+            </button>
+          </section>
+        )}
         <h3>Siguiente sesión</h3>
         <div className="row">
           <button
@@ -179,12 +227,15 @@ export function Activity({
           </p>
         )}
         {s.ids.map((i, n) => (
-          <details key={n} open={!ok(n)}>
+          <details id={"decision-" + n} key={n} open={!ok(n)}>
             <summary>
               {ok(n) ? "✓ Acierto" : s.answers[n] < 0 ? "Omitida" : "Revisar"} ·{" "}
               {desk
                 ? steps[turn[n]][0]
                 : units[item4(i).unit][0] + " · " + (n + 1)}
+              {s.answers[n] >= 0 &&
+                s.seconds?.[n] !== undefined &&
+                " · " + duration(s.seconds[n])}
             </summary>
             {desk ? (
               <p>
