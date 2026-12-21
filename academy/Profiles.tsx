@@ -39,7 +39,7 @@ import {
   activate,
   error,
 } from "./controller.ts";
-import { rpc, local, configured } from "./sync.ts";
+import { rpc, local, configured, hosted } from "./sync.ts";
 export type Go = (page: string) => void;
 const names = [
   "Sol",
@@ -140,16 +140,7 @@ export function Welcome({
     <div className="welcome">
       <section className="intro">
         <div>
-          <small>
-            <img
-              className="bird41"
-              width="44"
-              height="44"
-              alt=""
-              src="./aula/webp/radi-saluda-144.webp"
-            />{" "}
-            Radica · Escuela de empleo público
-          </small>
+          <small>Radica · Escuela de empleo público</small>
           <h1>
             Aprende resolviendo
             <br />
@@ -163,12 +154,20 @@ export function Welcome({
             <button className="primary" onClick={() => begin(job)}>
               Empezar <ArrowRight />
             </button>
+            <button onClick={() => go("Perfiles")}>Iniciar sesión</button>
             <button className="plain" onClick={() => go("Muestra")}>
               <Play /> Probar un caso
             </button>
           </div>
         </div>
-        <img src={scene} alt="Oficina a orillas del Magdalena en Neiva" />
+        <figure className="scene43">
+          <img src={scene} alt="Oficina a orillas del Magdalena en Neiva" />
+          <img
+            className="radi43"
+            src="./aula/webp/radi-saluda-512.webp"
+            alt="Radi, tu guía de estudio"
+          />
+        </figure>
       </section>
       <div className="spread">
         <h2>Elige tu cargo</h2>
@@ -216,6 +215,7 @@ export function Editor({ p, job, go }: { p?: Profile; job: number; go: Go }) {
       },
     ),
     [busy, B] = useState(false);
+  const [password, setPassword] = useState("");
   function patch(fields: Partial<Pref>) {
     V({ ...v, ...fields });
   }
@@ -239,10 +239,31 @@ export function Editor({ p, job, go }: { p?: Profile; job: number; go: Go }) {
     B(true);
     try {
       if (p) change(p, (d) => (d.pref = { ...v, name: v.name.trim() }));
-      else
-        await add(
-          profile({ ...empty(), pref: { ...v, name: v.name.trim() } }, cloud),
+      else {
+        const fresh = profile(
+          { ...empty(), pref: { ...v, name: v.name.trim() } },
+          cloud,
         );
+        if (cloud) {
+          if (
+            password.length < 12 ||
+            new TextEncoder().encode(password).length > 72
+          )
+            throw Error(
+              "Usa una contraseña de al menos 12 caracteres y máximo 72 bytes.",
+            );
+          const answer = await rpc("register", {
+            profile: fresh.id,
+            operation: fresh.operation,
+            alias: v.alias,
+            password,
+          });
+          if (answer.profile !== fresh.id)
+            throw Error("Registro sin confirmar");
+          fresh.created = true;
+        }
+        await add(fresh);
+      }
       go("Hoy");
     } catch (e) {
       error(e);
@@ -252,7 +273,7 @@ export function Editor({ p, job, go }: { p?: Profile; job: number; go: Go }) {
   }
   return (
     <section className="panel editor">
-      <small>{p ? "Preferencias" : "Sin correo ni contraseña"}</small>
+      <small>{p ? "Preferencias" : "Tu espacio de estudio"}</small>
       <h1>{p ? "Editar perfil" : "Crear mi perfil"}</h1>
       <label>
         Cargo
@@ -288,6 +309,18 @@ export function Editor({ p, job, go }: { p?: Profile; job: number; go: Go }) {
           autoComplete="off"
         />
       </label>
+      {!p && configured && (
+        <label>
+          Contraseña para sincronizar
+          <input
+            type="password"
+            autoComplete="new-password"
+            placeholder="Mínimo 12 caracteres"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </label>
+      )}
       <label>
         Nombre visible en tu perfil
         <input
@@ -433,6 +466,10 @@ export function Profiles({ go, initial }: { go: Go; initial: string }) {
     [secret, S] = useState(""),
     [revoke, R] = useState(true),
     [waiting, W] = useState(false);
+  const [user, setUser] = useState(""),
+    [pass, setPass] = useState(""),
+    [next, setNext] = useState(""),
+    [reset, setReset] = useState(false);
   async function connect(recover: boolean) {
     if (guest && recover) {
       error(
@@ -501,6 +538,83 @@ export function Profiles({ go, initial }: { go: Go; initial: string }) {
   return (
     <div className="grid">
       <section className="panel">
+        {configured && (
+          <form
+            className="login43"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              W(true);
+              try {
+                const result = await rpc(reset ? "password" : "login", {
+                  alias: user.trim(),
+                  password: pass,
+                  ...(reset ? { next } : {}),
+                });
+                if (!result.profile)
+                  throw Error("Revisa el usuario y la contraseña");
+                setPass("");
+                setNext("");
+                await attach(result.profile);
+                go("Hoy");
+              } catch (e) {
+                error(e);
+              } finally {
+                W(false);
+              }
+            }}
+          >
+            <h2>Iniciar sesión</h2>
+            <p>
+              {local
+                ? "Base privada de este computador"
+                : "Sincronización en la nube"}{" "}
+              · Usa un navegador de confianza. El perfil quedará disponible sin
+              conexión.
+            </p>
+            <label>
+              Usuario
+              <input
+                required
+                autoComplete="username"
+                maxLength={24}
+                value={user}
+                onChange={(e) => setUser(e.target.value)}
+              />
+            </label>
+            <label>
+              Contraseña
+              <input
+                required
+                autoComplete="current-password"
+                type="password"
+                value={pass}
+                onChange={(e) => setPass(e.target.value)}
+              />
+            </label>
+            {reset && (
+              <label>
+                Nueva contraseña · mínimo 12 caracteres. Se desconectarán los
+                demás equipos de esta cuenta.
+                <input
+                  required
+                  minLength={12}
+                  autoComplete="new-password"
+                  type="password"
+                  value={next}
+                  onChange={(e) => setNext(e.target.value)}
+                />
+              </label>
+            )}
+            <div className="row">
+              <button className="primary" disabled={waiting}>
+                {reset ? "Guardar e ingresar" : "Ingresar"}
+              </button>
+              <button type="button" onClick={() => setReset(!reset)}>
+                {reset ? "Cancelar" : "Cambiar contraseña"}
+              </button>
+            </div>
+          </form>
+        )}
         <h2>Perfiles de este equipo</h2>
         <p>
           Quien use este navegador puede abrir los perfiles guardados. El
@@ -737,9 +851,8 @@ export function Settings({ p, go }: { p: Profile; go: Go }) {
         </div>
         {!temp &&
           p.created &&
-          !p.data.legacy &&
-          profiles.some((x) => !x.cloud && x.data.legacy) && (
-            <details>
+          profiles.some((x) => !x.cloud && x.data.pref.job === v.job) && (
+            <details open>
               <summary>Traer mi historial anterior</summary>
               <p>
                 Elige solo tu propio historial de este navegador. Se conservará
@@ -747,7 +860,7 @@ export function Settings({ p, go }: { p: Profile; go: Go }) {
                 sincronizarlo.
               </p>
               {profiles
-                .filter((x) => !x.cloud && x.data.legacy)
+                .filter((x) => !x.cloud && x.data.pref.job === v.job)
                 .map((x) => (
                   <button
                     key={x.id}
@@ -759,8 +872,23 @@ export function Settings({ p, go }: { p: Profile; go: Go }) {
                       )
                         return;
                       change(p, (d) => {
-                        if (d.legacy) return;
-                        d.legacy = structuredClone(x.data.legacy);
+                        if (!d.legacy && x.data.legacy)
+                          d.legacy = structuredClone(x.data.legacy);
+                        d.track ??= {};
+                        for (const [k, t] of Object.entries(
+                          x.data.track ?? {},
+                        )) {
+                          const old = d.track[k];
+                          if (
+                            !old ||
+                            (!old.complete && (t.complete || t.at > old.at))
+                          )
+                            d.track[k] = structuredClone(t);
+                        }
+                        for (const [k, l] of Object.entries(x.data.lessons))
+                          d.lessons[k] = Math.max(l, d.lessons[k] ?? 0);
+                        for (const [k, r] of Object.entries(x.data.reviews))
+                          d.reviews[k] ??= structuredClone(r);
                         for (const [k, v] of Object.entries(x.data.runs))
                           if (!d.runs[k]) d.runs[k] = structuredClone(v);
                         for (const [k, v] of Object.entries(x.data.stars))
@@ -786,14 +914,20 @@ export function Settings({ p, go }: { p: Profile; go: Go }) {
             Última confirmación · {new Date(p.last).toLocaleString("es-CO")}
           </p>
         )}
-        {configured && (
-          <button
-            disabled={busy}
-            onClick={() => run(() => (p.cloud ? synchronize() : activate(p)))}
-          >
-            <RefreshCw />
-            {p.cloud ? "Sincronizar ahora" : "Activar sincronización"}
+        {hosted && !p.cloud ? (
+          <button className="primary" onClick={() => go("Perfiles")}>
+            Ingresar para sincronizar
           </button>
+        ) : (
+          configured && (
+            <button
+              disabled={busy}
+              onClick={() => run(() => (p.cloud ? synchronize() : activate(p)))}
+            >
+              <RefreshCw />
+              {p.cloud ? "Sincronizar ahora" : "Activar sincronización"}
+            </button>
+          )
         )}
         <div className="row">
           <button onClick={() => download(backup(p), "radica-perfil.json")}>
@@ -818,7 +952,11 @@ export function Settings({ p, go }: { p: Profile; go: Go }) {
             })
           }
         >
-          {temp ? "Cerrar sesión temporal" : "Quitar de este equipo"}
+          {temp
+            ? "Cerrar sesión temporal"
+            : p.created && v.alias
+              ? "Cerrar sesión en este equipo"
+              : "Quitar de este equipo"}
         </button>
         {p.created && !temp && (
           <button

@@ -68,7 +68,7 @@ export function Road({ p, go }: Props) {
           </button>
         </div>
       </div>
-      <JobIntro p={p} expanded />
+      <JobIntro key={p.data.pref.job} p={p} expanded />
       <p>
         Elige cualquier estación. Conservas tus aprendizajes comunes al cambiar
         de cargo. Cada caso aporta XP una sola vez.

@@ -5,7 +5,7 @@ import { guidance, privateText } from "./coach";
 import cases from "./aula/casos.json";
 import { actions, retrieve, widgets } from "./knowledge.ts";
 import { Art, Sheet } from "./Visual.tsx";
-import { local } from "./sync.ts";
+import { local, hosted, transport } from "./sync.ts";
 import { bank, pool } from "../bank.ts";
 import { stats, type RecordRun } from "./model.ts";
 import { lessons } from "./material.ts";
@@ -200,10 +200,9 @@ export function Radi({
       : {}),
   });
   const can =
-    local &&
+    (local || hosted) &&
     p.created &&
     !!p.last &&
-    !p.queue.length &&
     (!question || (chosen >= 0 && !question.transfer));
   async function request(
     cmd: string,
@@ -212,27 +211,22 @@ export function Radi({
     signal: AbortSignal,
     questionText = "",
   ) {
-    const response = await fetch("/api/radica", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        cmd,
-        args: {
-          ...body(t, intent),
-          ...(questionText
-            ? {
-                question: questionText,
-                previous:
-                  history.length && history.at(-1)?.ai
-                    ? history.at(-1)!.reply.text.slice(0, 600)
-                    : undefined,
-              }
-            : {}),
-        },
-      }),
-      cache: "no-store",
+    const response = await transport(
+      cmd,
+      {
+        ...body(t, intent),
+        ...(questionText
+          ? {
+              question: questionText,
+              previous:
+                history.length && history.at(-1)?.ai
+                  ? history.at(-1)!.reply.text.slice(0, 600)
+                  : undefined,
+            }
+          : {}),
+      },
       signal,
-    });
+    );
     return response.json();
   }
   const current = useRef<AbortController | null>(null);
@@ -391,13 +385,13 @@ export function Radi({
     let generated = false;
     if (personal)
       N("Tu consulta se quedó en este dispositivo. Evita datos personales.");
-    if (ai && can && quota && !localOnly && navigator.onLine) {
+    if (ai && can && !localOnly && navigator.onLine) {
       try {
         const x = await request(
           "radi",
           t,
           intent,
-          AbortSignal.any([ctrl.signal, AbortSignal.timeout(15500)]),
+          AbortSignal.any([ctrl.signal, AbortSignal.timeout(30000)]),
           input,
         );
         if (ctrl.signal.aborted) return;
@@ -512,7 +506,7 @@ export function Radi({
                 <p>
                   {can && quota && ai
                     ? "Gemini recibirá tu pregunta académica y contexto del tema. Evita datos personales."
-                    : local
+                    : local || hosted
                       ? "Uso los talleres y tu avance. Gemini requiere un perfil autorizado y sincronizado."
                       : "Aquí respondo con los talleres y tu avance. Gemini está disponible en el servidor privado del PC."}
                 </p>
@@ -522,10 +516,8 @@ export function Radi({
               <section key={i + m.label}>
                 <b>{m.label}</b>
                 <small>
-                  {m.ai
-                    ? "Gemini · Borrador de práctica"
-                    : "Material de Radica"}{" "}
-                  · {lessons4[m.unit].unidad}
+                  {m.ai ? "Gemini · Respuesta de Radi" : "Material de Radica"} ·{" "}
+                  {lessons4[m.unit].unidad}
                 </small>
                 <Markdown text={m.reply.text} />
                 {!m.plain && <Widget m={m} />}

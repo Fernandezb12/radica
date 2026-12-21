@@ -408,3 +408,64 @@ html[data-theme="dark"] {
     flex-direction: column;
   }
 }
+
+.welcome .scene43 {
+  position: relative;
+  margin: 0;
+  align-self: end;
+  pointer-events: none;
+}
+.welcome .scene43 > img:first-child {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.welcome .scene43 .radi43 {
+  position: absolute;
+  display: block;
+  bottom: 10%;
+  left: 4%;
+  width: 49%;
+  height: auto;
+  max-height: none;
+  filter: drop-shadow(0 10px 8px #1234);
+}
+.welcome .intro small {
+  display: block;
+  line-height: 1.5;
+}
+.app .login43 {
+  display: grid;
+  gap: 14px;
+  padding-bottom: 24px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+.login43 h2,
+.login43 p {
+  margin: 0;
+}
+.login43 label {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+}
+.login43 input {
+  width: 100%;
+  min-width: 0;
+}
+.intro42 .row {
+  margin-block: 9px;
+}
+@media (max-width: 640px) {
+  .welcome .scene43 {
+    width: 78%;
+    margin-left: auto;
+  }
+  .welcome .intro > div {
+    padding: 22px 20px 4px;
+  }
+  .welcome .intro .row {
+    gap: 6px;
+  }
+}

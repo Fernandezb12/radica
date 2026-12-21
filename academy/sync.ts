@@ -1,10 +1,17 @@
 import { merge, validate, profile, type Profile, type Event } from "./model.ts";
 import { read, edit } from "./store.ts";
+
 import { z } from "zod";
 const base = import.meta.env.VITE_SUPABASE_URL,
   key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 export const local = location.origin === "http://127.0.0.1:4193";
+const gateway = "https://pdnrlvnhzdejplcbgjzi.supabase.co/functions/v1/radica";
+export const hosted =
+  location.protocol === "https:" &&
+  location.hostname.endsWith(".github.io") &&
+  location.pathname.startsWith("/radica/");
 export const configured =
+  hosted ||
   local ||
   Boolean(
     base &&
@@ -43,6 +50,50 @@ let client: import("@supabase/supabase-js").SupabaseClient | undefined;
 let guest: typeof client;
 export const lock = <T>(name: string, task: () => Promise<T>) =>
   navigator.locks ? navigator.locks.request("radica3-" + name, task) : task();
+export async function transport(
+  cmd: string,
+  args: Record<string, unknown>,
+  signal: AbortSignal,
+  temp?: string,
+) {
+  let device: string | undefined;
+  if (hosted) {
+    if (temp) {
+      const hash = await crypto.subtle.digest(
+        "SHA-256",
+        new TextEncoder().encode(temp),
+      );
+      device = Array.from(new Uint8Array(hash), (v) =>
+        v.toString(16).padStart(2, "0"),
+      ).join("");
+    } else {
+      device = await lock("cloud-device", async () => {
+        const name = "radica-cloud-device";
+        const saved = localStorage.getItem(name);
+        if (saved) return saved;
+        const token = Array.from(
+          crypto.getRandomValues(new Uint8Array(32)),
+          (v) => v.toString(16).padStart(2, "0"),
+        ).join("");
+        localStorage.setItem(name, token);
+        return token;
+      });
+    }
+  }
+  return fetch(hosted ? gateway : "/api/radica", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      cmd,
+      args,
+      temp: hosted ? undefined : temp,
+      device,
+    }),
+    signal,
+    cache: "no-store",
+    referrerPolicy: "no-referrer",
+  });
+}
 export async function rpc(
   cmd: string,
   args: Record<string, unknown>,
@@ -51,15 +102,9 @@ export async function rpc(
   if (!configured || !navigator.onLine) throw Error("Pendiente de conexión");
   const signal = AbortSignal.timeout(16000);
   let raw: unknown;
-  if (local) {
+  if (local || hosted) {
     raw = await lock("local-session", async () => {
-      const r = await fetch("/api/radica", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ cmd, args, temp }),
-        signal,
-        cache: "no-store",
-      });
+      const r = await transport(cmd, args, signal, temp);
       if (!r.ok)
         throw Error(
           r.status === 403
@@ -108,9 +153,11 @@ export async function rpc(
           unavailable:
             "Usuario no disponible. Cambia el usuario en Editar perfil y vuelve a sincronizar.",
           denied:
-            cmd === "sync"
-              ? "Acceso interrumpido. Revisa la sesión o vincula de nuevo el perfil"
-              : "Acceso o código no válido",
+            cmd === "login" || cmd === "password"
+              ? "Revisa el usuario y la contraseña"
+              : cmd === "sync"
+                ? "Acceso interrumpido. Revisa la sesión o vincula de nuevo el perfil"
+                : "Acceso o código no válido",
           limit: "Demasiados intentos. Espera cinco minutos",
           expired: "Solicitud vencida o no disponible",
           last: "Genera una clave privada antes de quitar el último equipo",

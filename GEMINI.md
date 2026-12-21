@@ -1,6 +1,6 @@
 # Radi y Gemini
 
-El tutor editorial y las ayudas visuales funcionan desde el navegador. Gemini es opcional y solo está disponible para perfiles autorizados en el servidor local. No se necesitan credenciales para estudiar. Se usó @google/genai 3.12.0 solo en servidor. La clave compartida en el chat no se utilizó ni se guardó en Radica.
+El tutor editorial y las ayudas visuales funcionan desde el navegador. Gemini es opcional y está disponible para los perfiles autorizados en la nube y en el servidor local. No se necesitan credenciales para estudiar. Se usó @google/genai 3.12.0 solo en servidor. La clave compartida en el chat no se utilizó ni se guardó en Radica.
 
 ## Activación voluntaria local
 
@@ -44,5 +44,13 @@ El comando solicita un cierre ordenado del proceso Radica local, espera a que li
 - Con Gemini activo, el servidor envía la pregunta escrita y, si corresponde, la respuesta anterior de Gemini, junto con el cargo, el tema y el contexto académico. Evita incluir información privada. Los filtros locales no detectan todos los datos personales. Las preguntas libres no se guardan en la caché de respuestas. Limpiar chat elimina la conversación de la interfaz y recupera las sugerencias. No borra el progreso ni retira solicitudes ya enviadas.
 - El servidor vuelve a leer la configuración al consultar Radi. Tras editar el archivo, cierra y abre el panel para volver a consultar la disponibilidad.
 - Las consultas normativas se resuelven mediante referencias editoriales en academy/knowledge.ts. La búsqueda local recupera por tema y cargo. Los enlaces vienen del catálogo de Radica. Se rechazan enlaces, HTML y referencias normativas libres en respuestas del proveedor. Se valida con Zod y se renderiza texto, viñetas, énfasis y componentes de una lista cerrada. Los ejercicios generados permanecen en la conversación temporal y no entran al banco ni al puntaje.
-- Ante credenciales ausentes, error, demora o cuota agotada continúa el material editorial. El conector usa el servidor local. Se requiere otra implementación de servidor antes de activar Gemini en un sitio estático público.
+- Ante credenciales ausentes, error, demora o cuota agotada continúa el material editorial. La web pública consulta una función de Supabase que comprueba la sesión, los permisos y la cuota. Solo el servidor lee la clave desde Vault. El archivo local es independiente. Si rotas la clave, actualiza también el secreto radica_gemini en Vault.
 - Para actualizarlo, revisa el [SDK](https://ai.google.dev/gemini-api/docs/libraries) y las [salidas estructuradas](https://ai.google.dev/gemini-api/docs/structured-output), fija la versión en el archivo de bloqueo y ejecuta node --test tests/access4.mjs. Los ensayos de proveedor se hicieron con respuestas simuladas. Falta evaluar la calidad de respuestas reales y confirmar la cuota de la cuenta.
+
+## Progreso en la nube
+
+- En la web, usa **Iniciar sesión** para entrar con tu cuenta. Si tienes una copia antigua, entra desde el mismo navegador y abre **Mi perfil → Traer mi historial anterior**. Selecciona solo tu copia. Se conserva el original y se incorporan prácticas, marcadores, clases y repasos del mismo cargo. Si tu copia se encuentra en otro origen, expórtala y usa **Entrar → Importar una copia local** en la web antes de vincular el historial.
+- Espera a ver **Sincronizado en la nube**. En un navegador de confianza el progreso queda en IndexedDB y se reintenta al reconectar o volver a abrir la página. Un dispositivo desconectado conserva su copia. Si hay un conflicto, exporta el respaldo desde el indicador antes de cualquier cambio.
+- Para cambiar la contraseña, ve a **Cambiar perfil → Cambiar contraseña** e indica la actual y una nueva. Esto desconecta los otros equipos del servidor. Para retirar la copia de un navegador conectado, sincroniza y usa **Cerrar sesión en este equipo**.
+- La sesión web se identifica con un token aleatorio por navegador. La función comprueba la identidad del dispositivo y sus permisos en cada operación. La base restringe el acceso directo a las tablas y funciones. No habilites acceso anónimo a las tablas. El servicio en la nube y el de desarrollo tienen sesiones, credenciales y contadores independientes.
+- El artefacto de la función se genera con `node server/build-edge.mjs` en `.local/radica-edge.mjs`. El despliegue de Pages actualiza solo la interfaz. La función se despliega aparte y autentica sus propios dispositivos. Nunca incluyas secretos en la compilación.

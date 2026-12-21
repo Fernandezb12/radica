@@ -86,7 +86,7 @@ export function Today({
           }).format(new Date())}
         </span>
       </div>
-      {!current && <JobIntro p={p} expanded={!s.first.length} />}
+      {!current && <JobIntro key={j} home p={p} expanded={!s.first.length} />}
       {!current && <Gateway p={p} go={go} />}
       <section className="today">
         <div>

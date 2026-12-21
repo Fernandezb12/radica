@@ -23,6 +23,31 @@ export async function postgres(dir) {
     await db.transaction((t) =>
       t.exec(readFileSync("supabase/migrations/202612210001_aula.sql", "utf8")),
     );
+  if (
+    !(
+      await db.query(
+        "select 1 from information_schema.columns where table_schema='radica_private' and table_name='accounts' and column_name='verifier'",
+      )
+    ).rows.length
+  )
+    await db.transaction((t) =>
+      t.exec(
+        readFileSync("supabase/migrations/202612220001_access.sql", "utf8"),
+      ),
+    );
+  if (
+    !(
+      await db.query(
+        "select to_regprocedure('public.radica_access(text,jsonb)') as proc",
+      )
+    ).rows[0].proc
+  )
+    await db.transaction((t) =>
+      t.exec(
+        readFileSync("supabase/migrations/202612220003_sessions.sql", "utf8") +
+          "\ngrant execute on function public.radica_rpc(text,jsonb) to authenticated;",
+      ),
+    );
   async function call(actor, cmd, args = {}) {
     return db.transaction(async (t) => {
       await t.query("select set_config('request.jwt.claim.sub',$1,true)", [
@@ -41,7 +66,8 @@ export async function postgres(dir) {
         // Only rebase that monotone flag. Preserve both original event IDs.
         const guides = args.events.filter(
           (e) =>
-            /^track:guide4[0-9]+$/.test(e.key) && e.value?.complete === true,
+            /^track:(guide4|intro43)[0-9]+$/.test(e.key) &&
+            e.value?.complete === true,
         );
         for (const e of guides) {
           const prior = (

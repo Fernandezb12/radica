@@ -31,6 +31,8 @@ try {
           ".png",
       });
     await p.goto(url);
+    await p.locator(".radi43").evaluate((img) => img.decode());
+    await shot("portada");
     await click("Empezar");
     if (job) await p.locator(".editor select").first().selectOption("1");
     await p.getByLabel("Nombre visible en tu perfil").fill("Sol");
@@ -42,10 +44,15 @@ try {
     );
     await p.waitForTimeout(550);
     await shot("inicio");
+    await click("Ver pista");
+    await p.getByRole("note").first().waitFor();
     await click("Ruta");
-    await p.locator(".intro42 button").nth(job).click();
+    await p.locator(".intro42 .row button").nth(job).click();
     await p.waitForTimeout(400);
     await shot("ruta");
+    await click("Completar y continuar");
+    await click("Hoy");
+    await p.locator(".intro42").waitFor({ state: "hidden" });
     await click("Claro");
     await click("Preguntar a Radi");
     const inp = p.getByLabel("Pregunta a Radi");

@@ -64,7 +64,38 @@ export function guidance(
       q,
     );
   let text = "";
-  if (about) {
+  const quantity = q.match(
+    /(\d{1,4})\s*(?:asistentes|personas|participantes|invitados|alumnos|estudiantes|puestos|kits)/,
+  );
+  const size = q.match(/(?:paquetes?|cajas?|lotes?)\s+(?:de |con )?(\d{1,4})/);
+  if (quantity && size && +size[1] > 0 && +quantity[1] > 0) {
+    const n = +quantity[1],
+      k = +size[1],
+      packs = Math.ceil(n / k);
+    text =
+      "Necesitas **" +
+      packs +
+      " paquetes**. Con " +
+      (packs - 1) +
+      " solo cubres " +
+      (packs - 1) * k +
+      ". Al abrir " +
+      packs +
+      " tienes " +
+      packs +
+      " × " +
+      k +
+      " = " +
+      packs * k +
+      " unidades. Entrega " +
+      n +
+      " y registra las " +
+      (packs * k - n) +
+      " restantes.";
+  } else if (/anexos?/.test(q) && /recib|falta|solo|lleg/.test(q)) {
+    text =
+      "Registra lo que realmente recibiste. Ejemplo de observación · «Se reciben dos de los tres anexos anunciados. Queda pendiente uno». Adapta las cantidades al conteo real, informa la diferencia y deja constancia de la solicitud del faltante.";
+  } else if (about) {
     const r = /servicios generales|470/.test(q)
       ? roles[1]
       : /administrativ|407/.test(q)
@@ -85,7 +116,7 @@ export function guidance(
       "Usa el selector Tema, arriba de tu cargo. Claro muestra los dibujos nuevos. Oscuro recupera las figuras originales. Auto sigue a tu dispositivo.";
   else if (/sincroniz|cambios pendientes|respaldo/.test(q))
     text =
-      "Pulsa el indicador de guardado y descarga un respaldo. Si usas el servidor del PC, comprueba la conexión en Mi perfil y pulsa Reintentar. La web pública guarda los datos solo en este navegador.";
+      "Pulsa el indicador de guardado y descarga un respaldo. Si usas el servidor del PC, comprueba la conexión en Mi perfil y pulsa Reintentar. En la web entra con tu usuario y contraseña. Al recuperar la conexión, deja abierta la página hasta ver Sincronizado en la nube.";
   else if (
     /como (uso|funciona) radica|que es radica\b|como empiezo|como empezar/.test(
       q,

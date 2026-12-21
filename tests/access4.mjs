@@ -207,3 +207,46 @@ test("Acceso por activación, colisiones, privacidad y tutor con proveedor simul
     await db.close();
   }
 });
+
+test("Contraseña, aislamiento, rotación y cierre del último dispositivo", async () => {
+  const { call, db } = await postgres();
+  try {
+    const first = uid(),
+      second = uid(),
+      profile = uid();
+    const credentials = { alias: "CasoNube", password: uid() };
+    assert.equal(
+      (
+        await call(first, "register", {
+          ...credentials,
+          operation: uid(),
+          profile,
+        })
+      ).profile,
+      profile,
+    );
+    assert.equal(
+      (await call(second, "login", { ...credentials, password: uid() })).error,
+      "denied",
+    );
+    const batch = { profile, cursor: 0, events: [] };
+    assert.equal((await call(second, "sync", batch)).error, "denied");
+    assert.equal((await call(second, "login", credentials)).profile, profile);
+    assert.ok((await call(second, "sync", batch)).events);
+    const next = uid();
+    assert.equal(
+      (await call(first, "password", { ...credentials, next })).profile,
+      profile,
+    );
+    assert.equal((await call(second, "sync", batch)).error, "denied");
+    assert.equal((await call(second, "login", credentials)).error, "denied");
+    assert.ok((await call(first, "leave", { profile })).ok);
+    assert.equal((await call(first, "sync", batch)).error, "denied");
+    assert.equal(
+      (await call(second, "login", { ...credentials, password: next })).profile,
+      profile,
+    );
+  } finally {
+    await db.close();
+  }
+});
