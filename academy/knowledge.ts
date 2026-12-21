@@ -99,3 +99,43 @@ export function topicFor(t: string, fallback: number, j: number) {
   ].findIndex((x) => x.test(text));
   return i < 0 || (i >= 7 && i >= 9 !== !!j) ? fallback : i;
 }
+
+export const roles = [
+  {
+    code: "407-04",
+    purpose:
+      "El auxiliar administrativo ayuda a que la información llegue al área correcta y a que cada trámite se pueda consultar después. Atiende personas, prepara oficios y organiza expedientes.",
+    steps: [
+      "Recibe una solicitud y revisa sus anexos.",
+      "Registra la entrada y remítela al área responsable.",
+      "Prepara el oficio según las indicaciones, comprueba los datos y guarda la constancia.",
+    ],
+    example:
+      "Un oficio anuncia dos anexos, pero solo encuentras uno. ¿Qué haces?",
+    choices: [
+      "Registro lo recibido y dejo constancia de la diferencia",
+      "Marco ambos anexos como recibidos",
+    ],
+    feedback: [
+      "Bien. Registra el anexo real, informa la novedad y sigue el procedimiento para solicitar el faltante.",
+      "Revisa el soporte. Si registras dos, el área siguiente buscará un documento que nunca llegó.",
+    ],
+  },
+  {
+    code: "470-02",
+    purpose:
+      "El auxiliar de servicios generales apoya el funcionamiento diario de la dependencia. En esta ficha de Neiva prepara materiales para actividades, controla existencias y colabora con la correspondencia y el archivo.",
+    steps: [
+      "Confirma cuántas personas asistirán y qué materiales necesitan.",
+      "Comprueba las existencias y prepara los puestos.",
+      "Registra las entregas, los materiales devueltos y cualquier faltante.",
+    ],
+    example:
+      "La sala recibe a 37 personas y los kits vienen en paquetes de 10. ¿Cuántos paquetes necesitas?",
+    choices: ["Tres paquetes", "Cuatro paquetes"],
+    feedback: [
+      "Tres cubren a 30 personas. Todavía faltan siete kits.",
+      "Exacto. Cuatro paquetes dan 40 kits. Entrega 37 y registra los tres restantes.",
+    ],
+  },
+];

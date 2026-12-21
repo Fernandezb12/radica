@@ -30,13 +30,21 @@ const types = {
   webmanifest: "application/manifest+json",
 };
 const { call, db } = await postgres(".local/postgres3");
-const settings = config();
+let settings = config();
 console.log(
   settings.GEMINI_API_KEY?.trim()
     ? "Gemini · clave detectada en el servidor"
     : "Gemini · sin clave configurada",
 );
-const radi = tutor(db, settings);
+let radi = tutor(db, settings);
+function askRadi(actor, cmd, args) {
+  const next = config();
+  if (JSON.stringify(next) !== JSON.stringify(settings)) {
+    settings = next;
+    radi = tutor(db, settings);
+  }
+  return radi(actor, cmd, args);
+}
 const server = createServer(async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Referrer-Policy", "no-referrer");
@@ -95,7 +103,7 @@ const server = createServer(async (req, res) => {
       res.end(
         JSON.stringify(
           ["availability", "radi"].includes(cmd)
-            ? await radi(actor, cmd, args)
+            ? await askRadi(actor, cmd, args)
             : await call(actor, cmd, args),
         ),
       );

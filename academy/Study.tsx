@@ -1,3 +1,4 @@
+import { JobIntro } from "./JobIntro";
 import { Gateway, lessons4 } from "./Aula.tsx";
 import { Art } from "./Visual.tsx";
 import { useState, type ReactNode } from "react";
@@ -67,6 +68,7 @@ export function Road({ p, go }: Props) {
           </button>
         </div>
       </div>
+      <JobIntro p={p} expanded />
       <p>
         Elige cualquier estación. Conservas tus aprendizajes comunes al cambiar
         de cargo. Cada caso aporta XP una sola vez.

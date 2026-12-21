@@ -1,3 +1,4 @@
+import { JobIntro } from "./JobIntro";
 import { Originals, Badge } from "./Visual";
 import { Modes, Evolution } from "./Modes.tsx";
 import { Gateway } from "./Aula.tsx";
@@ -85,6 +86,7 @@ export function Today({
           }).format(new Date())}
         </span>
       </div>
+      {!current && <JobIntro p={p} expanded={!s.first.length} />}
       {!current && <Gateway p={p} go={go} />}
       <section className="today">
         <div>

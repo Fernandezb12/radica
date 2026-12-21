@@ -106,6 +106,12 @@ function UpdateNotice() {
   ) : null;
 }
 function App() {
+  const [guestTheme, setGuestTheme] = useState<"light" | "dark" | "auto">(
+    () => {
+      const t = localStorage.getItem("radica:theme");
+      return t === "dark" || t === "auto" ? t : "light";
+    },
+  );
   const [dock, dockAt] = useState<HTMLSpanElement | null>(null);
   const { p, temp, message, label, clear } = useAcademy(),
     [page, setPage] = useState(route),
@@ -113,6 +119,7 @@ function App() {
   const [name, a, b] = page.split("/"),
     pref = p?.data.pref,
     j = pref?.job ?? 0;
+  const theme = pref?.theme ?? guestTheme;
   const list = Object.values(p?.data.runs ?? {})
     .filter((r) => r.job === j && !r.done && !r.abandoned)
     .sort((a, b) => b.start - a.start);
@@ -143,9 +150,9 @@ function App() {
     return () => window.removeEventListener("hashchange", handler);
   }, []);
   useEffect(() => {
-    document.documentElement.dataset.theme = pref?.theme ?? "light";
+    document.documentElement.dataset.theme = theme;
     document.title = (p ? key : "Academia") + " · Radica";
-  }, [pref?.theme, key, p?.id]);
+  }, [theme, key, p?.id]);
   function finish(s: RecordRun, auto = false) {
     if (!p || s.done || p.data.runs[s.rid]?.done || (!own(s) && exam(s)))
       return;
@@ -317,7 +324,7 @@ function App() {
     }
     return <Today {...props} current={current} />;
   }
-  const classic = useClassicArt(pref?.theme);
+  const classic = useClassicArt(theme);
   return (
     <ClassicArt.Provider value={classic}>
       <div
@@ -388,6 +395,33 @@ function App() {
         </header>
         <main>
           <UpdateNotice />
+          {!["Editar", "Crear"].includes(key) && (
+            <div
+              className="theme42"
+              role="group"
+              aria-label="Tema de la página"
+            >
+              <span>Tema</span>
+              {(["light", "dark", "auto"] as const).map((t, i) => (
+                <button
+                  key={t}
+                  aria-pressed={theme === t}
+                  onClick={() => {
+                    if (p)
+                      change(p, (d) => {
+                        d.pref.theme = t;
+                      });
+                    else {
+                      setGuestTheme(t);
+                      localStorage.setItem("radica:theme", t);
+                    }
+                  }}
+                >
+                  {["Claro", "Oscuro", "Auto"][i]}
+                </button>
+              ))}
+            </div>
+          )}
           {message && (
             <p role="alert" className="notice">
               {message} <button onClick={clear}>Cerrar</button>

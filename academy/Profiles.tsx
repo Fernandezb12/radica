@@ -203,7 +203,18 @@ export function Welcome({
   );
 }
 export function Editor({ p, job, go }: { p?: Profile; job: number; go: Go }) {
-  const [v, V] = useState<Pref>(p?.data.pref ?? { ...defaults(), job }),
+  const [v, V] = useState<Pref>(
+      p?.data.pref ?? {
+        ...defaults(),
+        job,
+        theme:
+          document.documentElement.dataset.theme === "dark"
+            ? "dark"
+            : document.documentElement.dataset.theme === "auto"
+              ? "auto"
+              : "light",
+      },
+    ),
     [busy, B] = useState(false);
   function patch(fields: Partial<Pref>) {
     V({ ...v, ...fields });
@@ -278,7 +289,7 @@ export function Editor({ p, job, go }: { p?: Profile; job: number; go: Go }) {
         />
       </label>
       <label>
-        Apodo opcional
+        Nombre visible en tu perfil
         <input
           autoComplete="off"
           maxLength={30}

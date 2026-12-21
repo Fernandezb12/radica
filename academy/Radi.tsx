@@ -1,7 +1,9 @@
 import { createPortal } from "react-dom";
 import { useState, useEffect, useRef } from "react";
 import type { Props } from "./Pages.tsx";
-import { actions, retrieve, topicFor, widgets } from "./knowledge.ts";
+import { guidance, privateText } from "./coach";
+import cases from "./aula/casos.json";
+import { actions, retrieve, widgets } from "./knowledge.ts";
 import { Art, Sheet } from "./Visual.tsx";
 import { local } from "./sync.ts";
 import { bank, pool } from "../bank.ts";
@@ -23,7 +25,14 @@ const schema = z.object({
     .optional(),
 });
 type Reply = z.infer<typeof schema>;
-type Message = { label: string; reply: Reply; unit: number; ai: boolean };
+type Message = {
+  workshop?: string;
+  plain?: boolean;
+  label: string;
+  reply: Reply;
+  unit: number;
+  ai: boolean;
+};
 function Markdown({ text }: { text: string }) {
   const [count, C] = useState(
     matchMedia("(prefers-reduced-motion:reduce)").matches ||
@@ -145,7 +154,7 @@ export function Radi({
     [text, T] = useState(""),
     [history, H] = useState<Message[]>([]),
     [busy, B] = useState(false),
-    [ai, G] = useState(false),
+    [ai, G] = useState(true),
     [quota, Q] = useState<{
       used: number;
       total: number;
@@ -171,7 +180,10 @@ export function Radi({
     (section === "Aula"
       ? Math.max(
           0,
-          key?.startsWith("TRD-") ? 1 : lessons4.findIndex((x) => x.id === key),
+          key?.startsWith("TRD-")
+            ? 1
+            : (cases.find((c) => c.id === key)?.unit ??
+                lessons4.findIndex((x) => x.id === key)),
         )
       : section === "Lección"
         ? (lessons[+key]?.unit ?? 0)
@@ -198,11 +210,26 @@ export function Radi({
     t: number,
     intent: number,
     signal: AbortSignal,
+    questionText = "",
   ) {
     const response = await fetch("/api/radica", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ cmd, args: body(t, intent) }),
+      body: JSON.stringify({
+        cmd,
+        args: {
+          ...body(t, intent),
+          ...(questionText
+            ? {
+                question: questionText,
+                previous:
+                  history.length && history.at(-1)?.ai
+                    ? history.at(-1)!.reply.text.slice(0, 600)
+                    : undefined,
+              }
+            : {}),
+        },
+      }),
       cache: "no-store",
       signal,
     });
@@ -212,12 +239,16 @@ export function Radi({
   useEffect(() => {
     if (!open) return;
     const ctrl = new AbortController();
-    current.current = ctrl;
+    Q(undefined);
     panel.current?.focus();
     if (can)
       request("availability", unit, 0, ctrl.signal)
-        .then((x) => Q(x.budget))
-        .catch(() => Q(undefined));
+        .then((x) => {
+          if (!ctrl.signal.aborted) Q(x.budget);
+        })
+        .catch(() => {
+          if (!ctrl.signal.aborted) Q(undefined);
+        });
     const resize = () => {
       if (panel.current && visualViewport)
         panel.current.style.height = visualViewport.height + "px";
@@ -228,23 +259,51 @@ export function Radi({
       ctrl.abort();
       visualViewport?.removeEventListener("resize", resize);
     };
-  }, [open]);
+  }, [open, can, unit]);
+  useEffect(
+    () => () => {
+      current.current?.abort();
+    },
+    [],
+  );
+  function clearChat() {
+    current.current?.abort();
+    current.current = null;
+    H([]);
+    B(false);
+    T("");
+    N("");
+    panel.current
+      ?.querySelector("input[type=text],input[aria-label]")
+      ?.scrollIntoView({ block: "nearest" });
+    panel.current
+      ?.querySelector("input[aria-label]")
+      ?.closest("form")
+      ?.querySelector("input")
+      ?.focus();
+    const thread = panel.current?.querySelector(".thread4");
+    if (thread) thread.scrollTop = 0;
+  }
   useEffect(() => {
     if (history.length)
       panel.current
         ?.querySelector(".thread4 section:last-of-type")
         ?.scrollIntoView({ block: "start" });
-  }, [history.length, busy]);
+  }, [history, busy]);
   async function send(intent: number, input = "") {
-    const t = input
-        ? topicFor(input, unit, j)
-        : intent === 7 && h
-          ? bank[h.id].unit
-          : unit,
+    if (busy) return;
+    const ctrl = new AbortController();
+    current.current = ctrl;
+    const previous = history.at(-1);
+    const info = guidance(input, j, previous?.unit ?? unit, previous?.workshop);
+    const t = input ? info.unit : intent === 7 && h ? bank[h.id].unit : unit,
       u = retrieve(t);
     const expl =
       question && chosen >= 0 ? question.options[chosen]?.why : undefined;
-    const normative = /ley|artículo|decreto|norma|acuerdo|oficial/i.test(input);
+    const normative =
+      /\bley\b|artículo|decreto|norma|acuerdo|oficial|plazo|derecho de petici/i.test(
+        input,
+      );
     const weak = st.errors.filter((x) => bank[x.id].unit === t);
     const answers = [
       u.theory,
@@ -283,32 +342,93 @@ export function Radi({
         ] as const
       )[intent],
     };
+    const personal =
+      privateText(input) ||
+      !!(
+        p.data.pref.name &&
+        input.toLowerCase().includes(p.data.pref.name.toLowerCase())
+      );
+    const localOnly =
+      normative ||
+      personal ||
+      /mi progreso|mis errores|cu[aá]nt[oa]s?.*(aciertos|errores|preguntas)|sincroniz|modo oscuro|modo claro/i.test(
+        input,
+      );
+    if (input && info.text && (!normative || info.item?.id === "Caso16"))
+      reply.text = info.text;
+    else if (input && !normative && !info.text && intent === 0)
+      reply.text =
+        "No identifiqué el concepto. ¿Te refieres a " +
+        u.topic +
+        " o a otra tarea del cargo? Prueba con un término como TRD, inventario o atención al usuario.";
+    if (
+      /mi progreso|mis errores|cu[aá]nt[oa]s?.*(aciertos|errores|preguntas)/i.test(
+        input,
+      )
+    )
+      reply.text =
+        "En tu ruta has visto " +
+        st.first.length +
+        " casos distintos. Hay " +
+        st.errors.length +
+        " errores abiertos y " +
+        st.due.length +
+        " repasos vencidos. " +
+        (h
+          ? "Empieza por " + lessons4[bank[h.id].unit].unidad + "."
+          : "Puedes probar un simulacro en la sección Simulacros.");
+    if (intent === 7 && input && !info.text) reply.text = answers[7];
+    if (!history.length && p.data.pref.name)
+      reply.text =
+        p.data.pref.name +
+        ", " +
+        (reply.text.startsWith("El auxiliar")
+          ? "el" + reply.text.slice(2)
+          : reply.text);
     B(true);
     N("");
     T("");
     let generated = false;
-    if (ai && can && quota && !normative && current.current) {
+    if (personal)
+      N("Tu consulta se quedó en este dispositivo. Evita datos personales.");
+    if (ai && can && quota && !localOnly && navigator.onLine) {
       try {
         const x = await request(
           "radi",
           t,
           intent,
-          AbortSignal.any([current.current.signal, AbortSignal.timeout(15500)]),
+          AbortSignal.any([ctrl.signal, AbortSignal.timeout(15500)]),
+          input,
         );
+        if (ctrl.signal.aborted) return;
         if (x.budget) Q(x.budget);
-        reply = schema.parse(x.result);
-        generated = true;
+        if (x.error === "invalid_key")
+          N(
+            "Google rechazó la clave de Gemini. Revisa server.env. Radi seguirá con la guía local.",
+          );
+        else {
+          reply = schema.parse(x.result);
+          generated = true;
+        }
       } catch {
+        if (ctrl.signal.aborted) return;
         N(
           "Gemini no está disponible o alcanzó el límite. Continúa con la guía editorial.",
         );
       }
     }
-    if (!current.current?.signal.aborted)
-      H((prev) => [
-        ...prev.slice(-7),
-        { unit: t, label: input || actions[intent], reply, ai: generated },
-      ]);
+    if (ctrl.signal.aborted) return;
+    H((prev) => [
+      ...prev.slice(-7),
+      {
+        unit: t,
+        workshop: info.item?.id,
+        plain: !!input && intent !== 6 && (!generated || !reply.practice),
+        label: input || actions[intent],
+        reply,
+        ai: generated,
+      },
+    ]);
     B(false);
   }
   const last = history.at(-1),
@@ -382,12 +502,22 @@ export function Radi({
                   : "Guía local · Gemini opcional"
                 : "Guía local · Gemini inactivo"}
             </small>
-            <h3>¿Qué quieres entender?</h3>
-            <p>
-              Consulto el material del cargo. Evita incluir datos personales.
-              Las preguntas libres se interpretan por tema e intención en este
-              equipo.
-            </p>
+            {!last && !busy && (
+              <>
+                <h3>
+                  {p.data.pref.name
+                    ? p.data.pref.name + ", ¿qué quieres entender?"
+                    : "¿Qué quieres entender?"}
+                </h3>
+                <p>
+                  {can && quota && ai
+                    ? "Gemini recibirá tu pregunta académica y contexto del tema. Evita datos personales."
+                    : local
+                      ? "Uso los talleres y tu avance. Gemini requiere un perfil autorizado y sincronizado."
+                      : "Aquí respondo con los talleres y tu avance. Gemini está disponible en el servidor privado del PC."}
+                </p>
+              </>
+            )}
             {history.map((m, i) => (
               <section key={i + m.label}>
                 <b>{m.label}</b>
@@ -398,9 +528,18 @@ export function Radi({
                   · {lessons4[m.unit].unidad}
                 </small>
                 <Markdown text={m.reply.text} />
-                <Widget m={m} />
+                {!m.plain && <Widget m={m} />}
                 <details>
                   <summary>Fuentes para contrastar</summary>
+                  {m.workshop && (
+                    <a
+                      href={cases.find((c) => c.id === m.workshop)?.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Fuente del taller
+                    </a>
+                  )}
                   {retrieve(m.unit).refs.map((d) => (
                     <p key={d.url}>
                       {d.text}{" "}
@@ -414,12 +553,12 @@ export function Radi({
             ))}
             {busy && <p role="status">Preparando explicación…</p>}
             {notice && <p role="status">{notice}</p>}
-            {last && (
+            {last && !busy && (
               <div className="row">
                 <button
                   onClick={() => {
                     O(false);
-                    go("Aula/" + lessons4[topic].id);
+                    go("Aula/" + (last.workshop ?? lessons4[topic].id));
                   }}
                 >
                   Abrir tema
@@ -431,15 +570,22 @@ export function Radi({
                 )}
               </div>
             )}
-            <div className="row">
-              {actions.map((v, i) => (
-                <button key={v} disabled={busy} onClick={() => send(i)}>
-                  {v}
-                </button>
-              ))}
-            </div>
+            {!last && !busy && !text.trim() && (
+              <div className="row">
+                {actions.map((v, i) => (
+                  <button key={v} disabled={busy} onClick={() => send(i)}>
+                    {v}
+                  </button>
+                ))}
+              </div>
+            )}
             <div ref={end} />
           </div>
+          {(last || busy || text) && (
+            <button className="plain clear42" onClick={clearChat}>
+              Limpiar chat
+            </button>
+          )}
           {can && quota && (
             <label>
               <input
@@ -448,7 +594,7 @@ export function Radi({
                 onChange={(e) => G(e.target.checked)}
               />{" "}
               Usar Gemini · {quota.used}/8 hoy · proyecto {quota.total}/32 · ≈
-              {quota.estimated} tokens con salida máxima. Solo contexto
+              {quota.estimated} tokens base. Se envía tu pregunta y contexto
               académico.
             </label>
           )}
@@ -470,7 +616,7 @@ export function Radi({
                             : /fácil|sencill/i.test(text)
                               ? 1
                               : 0,
-                  text,
+                  text.trim(),
                 );
             }}
           >

@@ -158,6 +158,38 @@ test("Acceso por activación, colisiones, privacidad y tutor con proveedor simul
         status === 429 ? "quota" : "offline",
       );
     }
+    await db.exec(
+      "delete from radica_private.throttles where scope in ('ai','ai-minute')",
+    );
+    const open = tutor(db, env, async (_, ctx) => ({
+      text: [ctx.anterior, ctx.pregunta].filter(Boolean).join(" "),
+      visual: "inventario",
+    }));
+    const question = "¿Cómo verifico un saldo?";
+    assert.equal(
+      (
+        await open(a, "radi", {
+          ...request,
+          question: "Mi correo es prueba@example.org",
+        })
+      ).error,
+      "offline",
+    );
+    assert.equal(
+      (await open(a, "radi", { ...request, question })).result.text,
+      question,
+    );
+    const followUp = "¿Y si falta un kit?";
+    assert.equal(
+      (
+        await open(a, "radi", {
+          ...request,
+          previous: question,
+          question: followUp,
+        })
+      ).result.text,
+      question + " " + followUp,
+    );
     const rid = uid();
     await call(a, "sync", {
       profile,
