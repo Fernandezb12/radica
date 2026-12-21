@@ -1,0 +1,199 @@
+{
+  "id": "TRD-UD",
+  "titulo": "Tablas de Retención Documental",
+  "canal": "Udearroba",
+  "playlistId": "PLarIdvSxyFn7j_ku95yuWEBPkqkLepl9v",
+  "url": "https://www.youtube.com/playlist?list=PLarIdvSxyFn7j_ku95yuWEBPkqkLepl9v",
+  "embedCandidato": "https://www.youtube-nocookie.com/embed/videoseries?list=PLarIdvSxyFn7j_ku95yuWEBPkqkLepl9v",
+  "figura": "trd",
+  "ficha": "F02",
+  "duracionSegundos": 6052,
+  "fechaConsulta": "2026-12-20",
+  "fuentes": [
+    "https://normativa.archivogeneral.gov.co/ley-594-de-2000/",
+    "https://normativa.archivogeneral.gov.co/acuerdo-no-001-del-2024/"
+  ],
+  "nota": "Secuencia observada en la lista pública. Títulos abreviados. Las síntesis y ejercicios son creaciones de Radica para el tema de cada capítulo, independientes de la grabación. Revisar los procedimientos históricos con fuentes vigentes.",
+  "capitulos": [
+    {
+      "id": "TRD-JeMUwAJy1_w",
+      "posicion": 1,
+      "video": "V27",
+      "youtubeId": "JeMUwAJy1_w",
+      "titulo": "Bienvenida a las TRD",
+      "duracionSegundos": 118,
+      "url": "https://www.youtube.com/watch?v=JeMUwAJy1_w&list=PLarIdvSxyFn7j_ku95yuWEBPkqkLepl9v&index=1",
+      "idea": "Una tabla organiza la información por series y permite consultar los tiempos en cada fase. Identifica primero la oficina que produce el expediente.",
+      "control": {
+        "pregunta": "¿Qué necesitas identificar para elegir la fila de la tabla?",
+        "opciones": [
+          "La oficina y la serie documental",
+          "El color de la carpeta",
+          "El tamaño del último archivo"
+        ],
+        "indiceCorrecto": 0,
+        "explicacion": "La función que originó los documentos orienta la clasificación. El aspecto físico no identifica la serie."
+      }
+    },
+    {
+      "id": "TRD-K_UD2SJGdv8",
+      "posicion": 2,
+      "video": "V28",
+      "youtubeId": "K_UD2SJGdv8",
+      "titulo": "Elaborar el instrumento de valoración",
+      "duracionSegundos": 313,
+      "url": "https://www.youtube.com/watch?v=K_UD2SJGdv8&list=PLarIdvSxyFn7j_ku95yuWEBPkqkLepl9v&index=2",
+      "idea": "En una TRD, cada fila relaciona una agrupación documental con sus plazos. Un inventario describe las unidades que tienes bajo custodia.",
+      "control": {
+        "pregunta": "¿Dónde buscarías el tiempo previsto en el archivo de gestión?",
+        "opciones": [
+          "En la etiqueta de la caja",
+          "En la TRD aplicable",
+          "En el directorio de personal"
+        ],
+        "indiceCorrecto": 1,
+        "explicacion": "El inventario permite localizar la caja. La TRD contiene los plazos por fase."
+      }
+    },
+    {
+      "id": "TRD-FF7hweMat-E",
+      "posicion": 3,
+      "video": "V29",
+      "youtubeId": "FF7hweMat-E",
+      "titulo": "Metodología de elaboración",
+      "duracionSegundos": 1738,
+      "url": "https://www.youtube.com/watch?v=FF7hweMat-E&list=PLarIdvSxyFn7j_ku95yuWEBPkqkLepl9v&index=3",
+      "idea": "Relaciona cada documento con la actividad que lo produjo. Dos oficinas pueden generar documentos que comparten nombre y tienen propósitos diferentes.",
+      "control": {
+        "pregunta": "Dos dependencias producen actas. ¿Qué comparas antes de agruparlas?",
+        "opciones": [
+          "El tamaño del papel",
+          "La cantidad de firmas",
+          "Las funciones y los trámites de origen"
+        ],
+        "indiceCorrecto": 2,
+        "explicacion": "Un título común no basta para identificar la misma serie."
+      }
+    },
+    {
+      "id": "TRD-Y6oatMVcAUw",
+      "posicion": 4,
+      "video": "V30",
+      "youtubeId": "Y6oatMVcAUw",
+      "titulo": "Registro de series y subseries",
+      "duracionSegundos": 184,
+      "url": "https://www.youtube.com/watch?v=Y6oatMVcAUw&list=PLarIdvSxyFn7j_ku95yuWEBPkqkLepl9v&index=4",
+      "idea": "Una subserie distingue un grupo específico dentro de una serie. Usa la estructura autorizada del ejercicio. Los portales de registro pueden cambiar.",
+      "control": {
+        "pregunta": "La tabla ficticia ubica «Actas del Comité de Compras» dentro de «Actas». ¿Qué es el grupo específico?",
+        "opciones": [
+          "Una transferencia",
+          "Una subserie",
+          "Una fecha de cierre"
+        ],
+        "indiceCorrecto": 1,
+        "explicacion": "El grupo está subordinado a la serie Actas en la tabla del caso."
+      }
+    },
+    {
+      "id": "TRD-KRPsMA7D59w",
+      "posicion": 5,
+      "video": "V31",
+      "youtubeId": "KRPsMA7D59w",
+      "titulo": "Sensibilización para la implementación",
+      "duracionSegundos": 418,
+      "url": "https://www.youtube.com/watch?v=KRPsMA7D59w&list=PLarIdvSxyFn7j_ku95yuWEBPkqkLepl9v&index=5",
+      "idea": "Al explicar una tabla, muestra un expediente de ejemplo y pide a la persona ubicar la serie, la fase y el tiempo.",
+      "control": {
+        "pregunta": "¿Qué evidencia permite comprobar que una persona sabe leer la tabla?",
+        "opciones": [
+          "Clasifica otro caso y justifica la fila elegida",
+          "Confirma que recibió el enlace",
+          "Recuerda el nombre del expositor"
+        ],
+        "indiceCorrecto": 0,
+        "explicacion": "Aplicar la regla a otro expediente demuestra comprensión."
+      }
+    },
+    {
+      "id": "TRD-rYJnSjEKp4o",
+      "posicion": 6,
+      "video": "V02",
+      "youtubeId": "rYJnSjEKp4o",
+      "titulo": "Aplicación de las TRD en Colombia",
+      "duracionSegundos": 1310,
+      "url": "https://www.youtube.com/watch?v=rYJnSjEKp4o&list=PLarIdvSxyFn7j_ku95yuWEBPkqkLepl9v&index=6",
+      "idea": "Comprueba la fase actual y el evento a partir del cual se cuenta el plazo. Consulta el procedimiento de transferencia antes de mover el expediente.",
+      "control": {
+        "pregunta": "La tabla ficticia señala tres años en gestión desde el cierre y siete en central. Solo ha pasado un año. ¿Qué procede?",
+        "opciones": [
+          "Trasladar a histórico",
+          "Mantener en gestión",
+          "Eliminar el expediente"
+        ],
+        "indiceCorrecto": 1,
+        "explicacion": "Faltan dos años del plazo del ejemplo. Los siete años corresponden a otra fase."
+      }
+    },
+    {
+      "id": "TRD-0eo4uZ-eO1U",
+      "posicion": 7,
+      "video": "V32",
+      "youtubeId": "0eo4uZ-eO1U",
+      "titulo": "Aprobación y convalidación",
+      "duracionSegundos": 671,
+      "url": "https://www.youtube.com/watch?v=0eo4uZ-eO1U&list=PLarIdvSxyFn7j_ku95yuWEBPkqkLepl9v&index=7",
+      "idea": "Distingue un borrador de la versión aplicable. Al verificar la tabla, revisa las evidencias de su trámite y su alcance temporal con el área de archivo.",
+      "control": {
+        "pregunta": "Recibes una hoja marcada «borrador» con plazos distintos. ¿Qué harías?",
+        "opciones": [
+          "Aplicar los más cortos",
+          "Promediar los plazos",
+          "Confirmar con Archivo la versión aplicable"
+        ],
+        "indiceCorrecto": 2,
+        "explicacion": "Una fecha de edición reciente no acredita por sí sola la autorización para aplicar cambios."
+      }
+    },
+    {
+      "id": "TRD-683rtvYNniQ",
+      "posicion": 8,
+      "video": "V33",
+      "youtubeId": "683rtvYNniQ",
+      "titulo": "Ficha de valoración",
+      "duracionSegundos": 1144,
+      "url": "https://www.youtube.com/watch?v=683rtvYNniQ&list=PLarIdvSxyFn7j_ku95yuWEBPkqkLepl9v&index=8",
+      "idea": "La valoración analiza para qué sirve una serie y qué puede justificar su conservación. Para practicar, vincula cada decisión con información comprobable.",
+      "control": {
+        "pregunta": "¿Qué justificación aporta más a una ficha de valoración?",
+        "opciones": [
+          "La utilidad de la serie y las fuentes que sustentan la decisión",
+          "El color de la portada",
+          "La ubicación de una caja vacía"
+        ],
+        "indiceCorrecto": 0,
+        "explicacion": "La justificación explica por qué se conservaría una serie. El color solo describe el soporte."
+      }
+    },
+    {
+      "id": "TRD-3iy9_lReQNs",
+      "posicion": 9,
+      "video": "V34",
+      "youtubeId": "3iy9_lReQNs",
+      "titulo": "Aplicar lo aprendido en el equipo",
+      "duracionSegundos": 156,
+      "url": "https://www.youtube.com/watch?v=3iy9_lReQNs&list=PLarIdvSxyFn7j_ku95yuWEBPkqkLepl9v&index=9",
+      "idea": "Para orientar a otra persona, identifica el expediente, muestra la fila de la TRD y explica el siguiente paso previsto para su fase.",
+      "control": {
+        "pregunta": "Se cumple el plazo de gestión de un expediente con permanencia posterior en central. ¿Qué explicarías al equipo?",
+        "opciones": [
+          "Que basta con escanearlo y destruirlo",
+          "Cómo preparar la transferencia primaria según el procedimiento",
+          "Cómo enviarlo directamente a histórico"
+        ],
+        "indiceCorrecto": 1,
+        "explicacion": "El siguiente destino del caso es el archivo central. Cumplir un plazo no autoriza por sí solo a eliminar documentos."
+      }
+    }
+  ]
+}

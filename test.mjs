@@ -15,9 +15,9 @@ import fs from "node:fs";
 test("banco y perfiles", () => {
   assert.deepEqual(
     [2, 0, 1].map((r) => bank.filter((q) => q.route === r).length),
-    [30, 15, 15],
+    [150, 75, 75],
   );
-  assert.equal(new Set(bank.map((q) => q.task)).size, 60);
+  assert.equal(new Set(bank.map((q) => q.task)).size, 300);
   for (const q of bank) {
     assert.ok(sources[units[q.unit][5]]);
     assert.equal(new Set(q.options.map((x) => x.label)).size, 3);
@@ -26,7 +26,7 @@ test("banco y perfiles", () => {
   }
   for (let j = 0; j < 3; j++) {
     let a = pool(j);
-    assert.equal(a.length, 45);
+    assert.equal(a.length, 225);
     assert.ok(a.every((q) => q.route === 2 || q.route === Number(j === 1)));
     let ids = select(
       a.filter((q) => !q.transfer).map((q) => q.id),
@@ -72,7 +72,7 @@ if (process.argv.includes("--matrix"))
           "Respaldo de clave",
           "Revisión",
           "Estado",
-          "Dificultad",
+          "Dificultad","Uso",
           "Versión",
         ],
         ...bank.map((q) => {
@@ -90,17 +90,17 @@ if (process.argv.includes("--matrix"))
             q.options[2].why,
             s[0],
             s[1],
-            q.unit === 0
+            q.source === 0
               ? "p. 27"
               : q.route === 0
                 ? "Manual pp. 513–514"
                 : q.route === 1
                   ? "Manual pp. 522–523"
                   : "Manual pp. 513–514 y 522–523",
-            q.unit === 0 ? "AGN 4.2.3" : "Regla didáctica R" + q.id,
+            q.source === 0 ? "AGN 4.2.3" : "Regla didáctica R" + q.id,
             q.review,
             "Revisión interna",
-            q.level,
+            q.level,q.transfer?"Transferencia":"Práctica",
             q.version,
           ];
         }),

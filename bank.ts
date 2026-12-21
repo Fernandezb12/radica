@@ -187,11 +187,30 @@ const rows = `0|Última entrada 0186. Piden apartar la siguiente para mañana. �
 10|Se atendieron a tiempo 18 de 24 solicitudes. La meta era 80 %. ¿Qué concluyes?|75 %, faltan 5 puntos|18 dividido por 24 es 0,75|80 %, se alcanzó|Se confunde meta con resultado|25 %, faltan 55 puntos|Es la proporción tardía
 10|Indicador del caso, entregas completas sobre entregas realizadas. De 50 previstas se hicieron 40 y 36 fueron completas. ¿Qué calculas?|36 sobre 40|El denominador son las realizadas|36 sobre 50|Incluye entregas no realizadas|40 sobre 50|Mide ejecución del plan
 10|Dos sedes usan minutos y horas para tiempos de espera. ¿Qué permite comparar promedios de la misma semana?|Convertir a una unidad común|Permite interpretar ambas escalas|Comparar los números sin unidad|Una hora parecería menor que dos minutos|Sumar cantidades de usuarios|Mide volumen y no espera`;
+import u0 from "./academy/unit0.ts"
+import u1 from "./academy/unit1.ts"
+import u2 from "./academy/unit2.ts"
+import u3 from "./academy/unit3.ts"
+import u4 from "./academy/unit4.ts"
+import u5 from "./academy/unit5.ts"
+import u6 from "./academy/unit6.ts"
+import u7 from "./academy/unit7.ts"
+import u8 from "./academy/unit8.ts"
+import u9 from "./academy/unit9.ts"
+import u10 from "./academy/unit10.ts"
+const batches=[u0,u1,u2,u3,u4,u5,u6,u7,u8,u9,u10]
+const reserved=new Set<number>()
+let nextId=60
+for(const [unit,batch] of batches.entries()){
+const size=batch.split('\n').length
+for(let i=0;i<(unit<7?3:5);i++)reserved.add(nextId+size-1-i)
+nextId+=size
+}
 const schema = z.tuple([
   z.coerce.number().int().min(0).max(10),
-  ...Array.from({ length: 7 }, () => z.string().min(2)),
+  ...Array.from({ length: 7 }, () => z.string().min(1)),
 ]);
-export const bank = rows.split("\n").map((line, id) => {
+export const bank = [rows,...batches].join("\n").split("\n").map((line, id) => {
   const [u, ...parts] = line.split("|");
   schema.parse([u, ...parts]);
   if (parts.length !== 7) throw Error(line);
@@ -203,7 +222,7 @@ export const bank = rows.split("\n").map((line, id) => {
     why: a[2 * i + 1],
     ok: i === 0,
   }));
-  const level = 1 + Math.min(2, Math.floor(task.length / 50));
+  const level=reserved.has(id)||/promedio|proporción|intervalo|porcentual|antes y después|simultáne|discrepancia|ambigüedad|criterios|dependencia|denominador/i.test(task)?3:/\d|primero|procedimiento|contrasta|antes de|regla|comprobar|verificar/i.test(task)?2:1;
   return {
     id,
     unit,
@@ -214,8 +233,8 @@ export const bank = rows.split("\n").map((line, id) => {
     version: 1,
     review: date,
     family: "R" + id,
-    transfer: [4, 8, 12, 16, 20, 24, 29, 37, 44, 52, 59].includes(id),
-    source: unit === 0 ? 0 : -1,
+    transfer: reserved.has(id) || [4, 8, 12, 16, 20, 24, 29, 37, 44, 52, 59].includes(id),
+    source: id<=4 ? 0 : -1,
   };
 });
 export const pool = (job: number) =>

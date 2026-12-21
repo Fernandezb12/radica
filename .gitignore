@@ -5,3 +5,16 @@ output/
 .playwright-cli/
 .env*
 *.pdf
+
+*.sqlite*
+*.db*
+.dev.vars*
+
+!.env.example
+supabase/.temp/
+supabase/.branches/
+
+/Radica_Fase_4_Visual/
+*.zip
+
+/Radica_41/

@@ -1,0 +1,14 @@
+project_id = "radica-local"
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+[db]
+port = 54322
+major_version = 17
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:4193/radica/"
+enable_anonymous_sign_ins = true
+[auth.rate_limit]
+anonymous_users = 30

@@ -1,0 +1,45 @@
+# Radica 4.1 · Revisión local
+
+Abre [Radica](http://127.0.0.1:4193/radica/) en el mismo perfil de Edge que usabas antes. Conserva exactamente el origen, incluido el puerto. Si la instalación antigua sigue visible, cierra todas las pestañas y ventanas de Radica y vuelve a abrirla. No borres datos de navegación. Si el servidor está apagado, abre PowerShell en SIMOO y ejecuta `npm.cmd run review`.
+
+## Pendientes y respaldo
+
+Pulsa el indicador de sincronización y elige **Descargar respaldo**. Guarda el JSON en privado. Incluye el progreso compatible con el importador anterior y una sección archive41 con el estado actual, la cola persistida y los registros temporales disponibles de ese titular. En un perfil persistente con pendientes al iniciar, IndexedDB retiene además una primera copia en settings antes de reintentar. El archivo la incluye en before cuando existe. Importar como perfil separado recupera el contenido de estudio, sin reproducir credenciales, relación de dispositivos ni operaciones pendientes en la cuenta original.
+
+Usa **Reintentar**. Si los pendientes continúan, conserva la copia y el perfil. Ante sesión interrumpida comprueba el vínculo. Ante un dato inválido o un conflicto conserva ambas versiones para revisión. No borres IndexedDB, la cuenta o la copia original. Una ventana temporal no ofrece persistencia al cerrar.
+
+Al retomar, el puerto 4193 estaba sin servicio. Una aplicación instalada puede abrir sin servidor y fallar el envío. No se obtuvo acceso al incidente original ni se atribuye una causa única. La versión anterior consideraba todo el lote confirmado aunque PostgreSQL podía omitir revisiones. Ahora el servidor local confirma por UUID y perfil dentro de una transacción. Las guías de bienvenida completadas en dos equipos se reconcilian conservando los IDs. Los conflictos en respuestas no se sobrescriben por esa regla. No se migró la base real ni se cambió la URL de sincronización. El servidor sirve exclusivamente en loopback. No se probó sincronización remota.
+
+## Recorridos de aprendizaje
+
+- En Hoy → Ver temas, busca una palabra o abre el índice de talleres. La [matriz enlazada](MATRIZ_41.csv) identifica estación, taller y referencia. Se consultan directamente con rutas como [derecho de petición](http://127.0.0.1:4193/radica/#Aula/Caso16). Hay 18 filas de origen y nueve dilemas adicionales. El 407 tiene 24 talleres y el 470 tiene 25. El avance común se comparte dentro del mismo perfil.
+- [Ventanilla](http://127.0.0.1:4193/radica/#Aula/AULA-F01) permite seguir una solicitud, distinguir hora y número, escribir el consecutivo, consultar las láminas después del acierto y transferir el procedimiento a otro libro y otra vigencia. Usa el primer paso si ya estabas en una práctica avanzada.
+- En Archivo se mantienen los nueve identificadores del curso. En Biblioteca está la galería de originales. Simulacros conserva las ocho opciones, prioriza el diagnóstico sin historial y permite volver al intento abierto.
+- El banco mantiene 300 IDs y 300 enunciados distintos por igualdad exacta. Las revisiones anteriores en COBERTURA.md siguen siendo un registro de similitud, sin equivalencia psicométrica. No se confirmó una clave incorrecta adicional que exigiera apartar una pregunta. Los talleres no cambian la nota del banco.
+
+## Evidencia editorial
+
+Se revisaron las páginas impresas 513–514 y 522–523 del [Decreto 0296](https://alcaldianeiva.gov.co/Gestion/Normatividad/DECRETO%200296%20DEL%2012-08-2025.pdf#page=513). El 407-02 de la página 514 y el empleo profesional que empieza en la 523 quedan fuera. El [índice municipal](https://alcaldianeiva.gov.co/NuestraAlcaldia/Dependencias/Paginas/ManualFunciones.aspx) registra modificaciones posteriores, incluido el Decreto 0423. No se certifica el texto consolidado de cada ficha. Para competencias se distingue la denominación del manual de la del [Decreto 815](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=86304).
+
+Se revisaron el [Acuerdo 1 de Neiva](https://www.cnsc.gov.co/sites/default/files/2026-02/acuerdo-no-1-alcaldia-de-neiva.pdf), el [índice de acuerdos](https://www.cnsc.gov.co/node/55046) y los [avisos de Territorial 12](https://www.cnsc.gov.co/convocatorias/territorial-12?field_tipo_de_contenido_convocat_target_id=64). No se confirmó el cruce individual de 246263 y 246268 con la versión vigente de cada ficha, anexos, modificaciones, guías y ejes de [SIMO](https://simo.cnsc.gov.co/#ofertaEmpleo). Se conserva Práctica integral. Planta y vacantes son conceptos distintos. Ninguna prioridad representa una ponderación oficial.
+
+Ventanilla se apoya en el [Acuerdo AGN 001 de 2024, artículo 4.2.3](https://normograma.mintic.gov.co/mintic/compilacion/docs/acuerdo_archivo_0001_2024.htm). Los refuerzos consultan [Ley 1755, artículos 14, 17, 20 y 21](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=65334), [Ley 4 de 1913, artículo 62](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=8426) y [Ley 1712, artículo 21](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=56882). Los casos son ficticios. Las fuentes de cada fila delimitan el tema, los cálculos y ejemplos proceden de Radica.
+
+## Videos
+
+[Registro por enlace](REVISION_VIDEOS_41.csv). Las 52 entradas originales equivalen a 34 URL únicas. Con V35 son 35 revisiones. Hay 8 explicaciones, 3 demostraciones, 9 introducciones, 10 complementos, 3 descartados y 2 pendientes. El reproductor avanzó en 34 enlaces de YouTube. El control editorial se hizo sobre fragmentos por subtítulos temporizados o fotogramas, no sobre la totalidad. V22 solo mostró una portada en el tramo examinado. V19 solicitó la aplicación de TikTok. Se retiran V01, V06 y V10 del paquete. Los identificadores siguen en la auditoría y no se borra el historial. [V35](https://www.youtube.com/watch?v=N50yB8OQwB8&t=20s) ilustra la asignación de datos en una institución concreta. El libro local explica el consecutivo. Los recursos no demostrativos que se conservan son opcionales. Los enlaces externos pueden cambiar o dejar de admitir inserción.
+
+## Pruebas y límites
+
+Se usaron bases y perfiles sintéticos separados. No ejecutes la suite de integración contra la base personal. Para repetirla, usa una copia de trabajo aislada y un servidor de ensayo con una base nueva en el mismo puerto tras detener la revisión. Las capturas se encuentran en [output/playwright/41](output/playwright/41/). Las tomas móviles de página completa ocultan la barra de navegación fija para evitar que tape contenido en la imagen. El recorrido funcional sí la usa.
+
+- Compilación, lint, 13 pruebas de núcleo, comprobación de materiales e integración. Pruebas de cuenta, dos pestañas, dos perfiles, revocación, QR, reconexión, tutor simulado, cuota, 429, 503 y bloqueo por examen. Sin invocar Gemini.
+- tests/sync41.mjs reprodujo en Edge la cola de 50, la pérdida de respuesta después de aceptar, la recarga sin conexión y el reintento con dos pestañas. Quedaron cero tras confirmar, un intento y un capítulo. Otro lote dejó únicamente el registro inválido. tests/update41.mjs comprobó el paso del paquete anterior al actual y la identidad de los 50 originales en cola y respaldo sin red.
+- tests/visual41.mjs recorrió talleres de ambos cargos con errores, corrección y aplicación. Emulación táctil, teclado, reducción de movimiento, ambos temas y medidas de tarjetas a 320, 390, 768, 1024, 1366 y 1440 px, con zoom CSS del 200 % y ambos lados del cambio de columnas. Contenedor de 689 px con una columna y 16 px de separación. Desde 690 px, dos columnas y 20 px. Sin solapamientos detectados. Muestreo automatizado de accesibilidad sin infracciones en las vistas comprobadas. No equivale a certificación integral ni a pruebas en teléfonos físicos.
+- npm run fase4 recorrió estaciones, curso sin red, modos, audios y animaciones. La versión local respondió 200 a la aplicación, recursos y API con origen propio, 403 con origen ajeno y 404 al solicitar archivos privados. [Configuración de Gemini](GEMINI.md).
+
+## Reversión privada
+
+El punto de partida es b043b6a en la rama fase-4/academia-visual. El respaldo privado .local/backup41 contiene el paquete anterior, el bundle verificado, la base postgres3 y el secreto de instalación que vincula las sesiones. Se abrió una copia de la base para comprobar la restauración. No compartas estos archivos.
+
+Antes de revertir, exporta los pendientes de cada titular y detén el servidor. Conserva por separado la base y el secreto actuales. Para inspeccionar la versión anterior sin tocar esta rama, usa `git worktree add --detach .local/anterior41 b043b6a` y compara los archivos. No vuelvas a sincronizar pendientes desde el cliente antiguo. Si una restauración fuera imprescindible, prueba primero una copia con su secreto correspondiente en un entorno aislado. Sustituir la base por una copia antigua perdería los avances posteriores.

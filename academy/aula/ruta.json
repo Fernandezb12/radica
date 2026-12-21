@@ -1,0 +1,240 @@
+[
+  {
+    "id": "AULA-F01",
+    "unidad": "Ventanilla",
+    "rutas": ["407", "470"],
+    "figura": "ventanilla",
+    "objetivo": "Reconoce el siguiente radicado",
+    "teoria": "El consecutivo permite seguir el ingreso de una comunicación. Revisa el último número confirmado dentro de la misma secuencia y conserva los ceros iniciales.",
+    "ejemplo": "En el registro de práctica, a 0056 le sigue 0057. Comprueba el último asiento antes de escribir.",
+    "videoInicial": "V35",
+    "apoyosOpcionales": [],
+    "practicaGuiada": {
+      "pregunta": "El último radicado es 0129. ¿Qué número sigue sin saltos?",
+      "opciones": ["0131", "0130", "0129"],
+      "indiceCorrecto": 1,
+      "explicacion": "Al sumar una unidad a 129 obtienes 130. El formato conserva cuatro dígitos."
+    },
+    "casoIndependiente": "F01",
+    "siguiente": "Repaso de la habilidad o práctica rápida con preguntas distintas",
+    "fuentes": [
+      "https://normativa.archivogeneral.gov.co/acuerdo-no-001-del-2024/"
+    ]
+  },
+  {
+    "id": "AULA-F02",
+    "unidad": "Archivo",
+    "rutas": ["407", "470"],
+    "figura": "archivo",
+    "objetivo": "Lee una tabla de retención",
+    "teoria": "Una serie reúne documentos relacionados con una función. Ubica la serie y luego la columna de la fase actual. El archivo de gestión atiende el uso frecuente, el central recibe transferencias y el histórico conserva documentos de valor permanente.",
+    "ejemplo": "Una fila ficticia indica un año en gestión y cinco en central. Si el expediente sigue en gestión, lee primero la columna de un año.",
+    "videoInicial": "V17",
+    "apoyosOpcionales": ["V18", "V20", "V21", "V23", "V24"],
+    "practicaGuiada": {
+      "pregunta": "La fila de informes indica cuatro años en gestión y seis en central. ¿Qué plazo corresponde a gestión?",
+      "opciones": ["Diez años", "Seis años", "Cuatro años"],
+      "indiceCorrecto": 2,
+      "explicacion": "El encabezado separa las fases. Los seis años pertenecen al archivo central."
+    },
+    "casoIndependiente": "F02",
+    "siguiente": "Repaso de la habilidad o práctica rápida con preguntas distintas",
+    "cursoOpcional": "TRD-UD",
+    "fuentes": [
+      "https://normativa.archivogeneral.gov.co/ley-594-de-2000/",
+      "https://normativa.archivogeneral.gov.co/acuerdo-no-001-del-2024/"
+    ],
+    "secuenciaBreve": [
+      "teoria",
+      "V17",
+      "ejemplo",
+      "practicaGuiada",
+      "F02",
+      "V18"
+    ],
+    "alternativas": ["V19", "V20"]
+  },
+  {
+    "id": "AULA-F03",
+    "unidad": "Atención",
+    "rutas": ["407", "470"],
+    "figura": "atencion",
+    "objetivo": "Aclara la necesidad antes de orientar",
+    "teoria": "Una solicitud breve puede tener varios significados. Haz una pregunta concreta y resume el paso siguiente en lenguaje sencillo.",
+    "ejemplo": "Si alguien dice «vengo por el papel», pregunta si necesita presentar un documento o recoger una respuesta.",
+    "videoInicial": "V03",
+    "apoyosOpcionales": ["V12"],
+    "practicaGuiada": {
+      "pregunta": "Una persona dice «lo mío aún no sale». ¿Cómo aclaras su necesidad?",
+      "opciones": [
+        "¿Quiere consultar el estado del trámite o retirar una respuesta?",
+        "Seguro estará listo hoy.",
+        "Vuelva la otra semana."
+      ],
+      "indiceCorrecto": 0,
+      "explicacion": "La primera opción distingue dos solicitudes sin prometer un plazo que desconoces."
+    },
+    "casoIndependiente": "F03",
+    "siguiente": "Repaso de la habilidad o práctica rápida con preguntas distintas"
+  },
+  {
+    "id": "AULA-F04",
+    "unidad": "Inventario",
+    "rutas": ["407", "470"],
+    "figura": "inventario",
+    "objetivo": "Reconstruye un saldo",
+    "teoria": "Suma las entradas al saldo inicial y resta las salidas. Antes de comparar, expresa todo en la misma unidad.",
+    "ejemplo": "Hay 8 lápices. Entran 2 paquetes de 6 y salen 5. Quedan 8 + 12 − 5 = 15 lápices.",
+    "videoInicial": "V13",
+    "apoyosOpcionales": [],
+    "practicaGuiada": {
+      "pregunta": "Hay 14 carpetas. Llegan 3 paquetes de 4 y se entregan 9. ¿Cuántas quedan?",
+      "opciones": ["8", "17", "26"],
+      "indiceCorrecto": 1,
+      "explicacion": "Entran doce unidades. Catorce más doce da veintiséis. Después de la salida quedan diecisiete."
+    },
+    "casoIndependiente": "F04",
+    "siguiente": "Repaso de la habilidad o práctica rápida con preguntas distintas"
+  },
+  {
+    "id": "AULA-F05",
+    "unidad": "Mensajería",
+    "rutas": ["407", "470"],
+    "figura": "mensajeria",
+    "objetivo": "Distingue entrega de intento",
+    "teoria": "Comprueba destino, persona autorizada y evidencia de recepción. Si el intento falla, deja registro de la novedad según el procedimiento del caso.",
+    "ejemplo": "Un envío aún en ruta figura como pendiente. Al entregarlo se incorpora la constancia prevista.",
+    "videoInicial": "V05",
+    "apoyosOpcionales": [],
+    "practicaGuiada": {
+      "pregunta": "La guía exige firma de recepción. La oficina está cerrada. ¿Qué estado refleja lo ocurrido?",
+      "opciones": [
+        "Entrega confirmada",
+        "Recibido sin observaciones",
+        "Intento sin entrega"
+      ],
+      "indiceCorrecto": 2,
+      "explicacion": "Se conoce el motivo del intento fallido y todavía falta la recepción."
+    },
+    "casoIndependiente": "F05",
+    "siguiente": "Repaso de la habilidad o práctica rápida con preguntas distintas"
+  },
+  {
+    "id": "AULA-F06",
+    "unidad": "Trabajo en equipo",
+    "rutas": ["407", "470"],
+    "figura": "equipo",
+    "objetivo": "Organiza un relevo",
+    "teoria": "En una entrega de turno explica qué falta, quién lo hará y para cuándo. Pide confirmación si el pendiente es urgente.",
+    "ejemplo": "«Queda verificar la sala antes de las 3. El equipo de apoyo confirma cuando termine» permite revisar el resultado.",
+    "videoInicial": "",
+    "apoyosOpcionales": [],
+    "practicaGuiada": {
+      "pregunta": "¿Qué nota de relevo permite dar seguimiento?",
+      "opciones": [
+        "Compras confirma los 12 kits antes de las 10.",
+        "Hay algo de los kits.",
+        "Mirar después."
+      ],
+      "indiceCorrecto": 0,
+      "explicacion": "Incluye el responsable, una acción comprobable y un plazo."
+    },
+    "casoIndependiente": "F06",
+    "siguiente": "Repaso de la habilidad o práctica rápida con preguntas distintas"
+  },
+  {
+    "id": "AULA-F07",
+    "unidad": "Lectura de la oferta",
+    "rutas": ["407", "470"],
+    "figura": "oferta",
+    "objetivo": "Compara ofertas sin mezclar vacantes",
+    "teoria": "En una oferta, distingue el número OPEC, el código del empleo y el grado. Lee las vacantes de la oferta y el municipio elegidos.",
+    "ejemplo": "Dos ofertas ficticias pueden coincidir en el código del empleo y tener distintos números OPEC. Compara la ficha completa.",
+    "videoInicial": "V07",
+    "apoyosOpcionales": [],
+    "practicaGuiada": {
+      "pregunta": "La oferta A indica una vacante y la B indica tres. Ambas tienen igual código. ¿Cuántas corresponden a B?",
+      "opciones": ["Una", "Tres", "Cuatro"],
+      "indiceCorrecto": 1,
+      "explicacion": "La pregunta se refiere a B. Sumar ambas mezclaría dos ofertas."
+    },
+    "casoIndependiente": "F07",
+    "siguiente": "Repaso de la habilidad o práctica rápida con preguntas distintas"
+  },
+  {
+    "id": "AULA-F08",
+    "unidad": "Redacción",
+    "rutas": ["407"],
+    "figura": "redaccion",
+    "objetivo": "Revisa un oficio antes de enviarlo",
+    "teoria": "Compara destinatario, asunto, referencia y anexos con la instrucción. Una redacción clara indica qué se solicita y permite verificarlo.",
+    "ejemplo": "Si el mensaje ofrece un listado y adjunta una agenda, corrige la diferencia antes de enviarlo.",
+    "videoInicial": "V14",
+    "apoyosOpcionales": [],
+    "practicaGuiada": {
+      "pregunta": "La orden indica enviar el informe de abril. El asunto dice mayo y el archivo adjunto corresponde a abril. ¿Qué ajustas?",
+      "opciones": ["El asunto", "El informe a mayo", "El destinatario"],
+      "indiceCorrecto": 0,
+      "explicacion": "El informe coincide con la orden. La discrepancia está en el mes del asunto."
+    },
+    "casoIndependiente": "F08",
+    "siguiente": "Repaso de la habilidad o práctica rápida con preguntas distintas"
+  },
+  {
+    "id": "AULA-F09",
+    "unidad": "Sistemas",
+    "rutas": ["407"],
+    "figura": "sistemas",
+    "objetivo": "Ordena sin romper los registros",
+    "teoria": "Cada fila combina datos que pertenecen al mismo trámite. Ordena el rango completo por la columna elegida y deja el encabezado fuera de los datos.",
+    "ejemplo": "Si B corresponde al día 2 y A al 7, al ordenar por fecha ascendente B conserva el día 2.",
+    "videoInicial": "V09",
+    "apoyosOpcionales": [],
+    "practicaGuiada": {
+      "pregunta": "El registro X es del día 18 y el Y del 12 del mismo mes. ¿Qué fila va primero en orden ascendente?",
+      "opciones": ["X con 12", "X con 18", "Y con 12"],
+      "indiceCorrecto": 2,
+      "explicacion": "El día 12 es anterior al 18 y pertenece a Y."
+    },
+    "casoIndependiente": "F09",
+    "siguiente": "Repaso de la habilidad o práctica rápida con preguntas distintas"
+  },
+  {
+    "id": "AULA-F10",
+    "unidad": "Logística",
+    "rutas": ["470"],
+    "figura": "logistica",
+    "objetivo": "Calcula cuántos paquetes abrir",
+    "teoria": "Multiplica las personas por las unidades necesarias. Divide por el contenido de cada paquete. Si falta alguna unidad, incorpora otro paquete completo.",
+    "ejemplo": "Para cubrir 23 puestos con paquetes de 10 se necesitan 3 paquetes. Dos cubren solo 20.",
+    "videoInicial": "V16",
+    "apoyosOpcionales": ["V15", "V25"],
+    "practicaGuiada": {
+      "pregunta": "Hay 16 asistentes. Cada uno necesita 2 hojas. Hay paquetes de 15 hojas. ¿Cuántos paquetes necesitas como mínimo?",
+      "opciones": ["Dos", "Tres", "Cuatro"],
+      "indiceCorrecto": 1,
+      "explicacion": "Se necesitan 32 hojas. Dos paquetes aportan 30 y tres aportan 45."
+    },
+    "casoIndependiente": "F10",
+    "siguiente": "Repaso de la habilidad o práctica rápida con preguntas distintas"
+  },
+  {
+    "id": "AULA-F11",
+    "unidad": "Calidad",
+    "rutas": ["470"],
+    "figura": "calidad",
+    "objetivo": "Separa la medición de la mejora",
+    "teoria": "En el ciclo Planear, Hacer, Verificar y Actuar, medir frente a una meta corresponde a Verificar. Un ajuste a partir de esa evidencia corresponde a Actuar.",
+    "ejemplo": "De 10 espacios preparados, 9 pasan la revisión. El resultado es 90 %. Si la meta es 95 %, la distancia es de 5 puntos porcentuales.",
+    "videoInicial": "V11",
+    "apoyosOpcionales": ["V26"],
+    "practicaGuiada": {
+      "pregunta": "El equipo compara el 92 % logrado con su meta del 95 %. ¿Qué etapa realiza?",
+      "opciones": ["Actuar", "Hacer", "Verificar"],
+      "indiceCorrecto": 2,
+      "explicacion": "Está comparando el indicador con una meta. Después puede aplicar un ajuste."
+    },
+    "casoIndependiente": "F11",
+    "siguiente": "Repaso de la habilidad o práctica rápida con preguntas distintas"
+  }
+]

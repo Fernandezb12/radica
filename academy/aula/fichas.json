@@ -1,0 +1,212 @@
+[
+  {
+    "id": "F01",
+    "unidad": "Ventanilla",
+    "ruta": "407 y 470",
+    "recurso": "F01.svg",
+    "titulo": "Libro de entradas",
+    "contexto": "Se pide reservar el siguiente número hasta mañana.",
+    "encabezados": ["Hora", "Radicado", "Asunto"],
+    "filas": [
+      ["08:15", "0185", "Certificación"],
+      ["08:22", "0186", "Solicitud de copia"],
+      ["08:30", "Por asignar", "Corrección de datos"]
+    ],
+    "pregunta": "¿Qué número recibe la solicitud de las 08:30?",
+    "textoAlternativo": "Se pide reservar el siguiente número hasta mañana. Hora 08:15, Radicado 0185, Asunto Certificación. Hora 08:22, Radicado 0186, Asunto Solicitud de copia. Hora 08:30, Radicado Por asignar, Asunto Corrección de datos. ¿Qué número recibe la solicitud de las 08:30?",
+    "solucionTrasResponder": "0187. Sigue el orden consecutivo. La reserva alteraría la secuencia. Acuerdo AGN 001 de 2024, art. 4.2.3.",
+    "videos": ["V35"],
+    "origen": "Caso didáctico original con datos ficticios",
+    "fuente": "https://normativa.archivogeneral.gov.co/wp-content/uploads/2024/04/2024-02_29_AcuerdoAGN-FIRMADO.pdf#page=27"
+  },
+  {
+    "id": "F02",
+    "unidad": "Archivo",
+    "ruta": "407 y 470",
+    "recurso": "F02.svg",
+    "titulo": "Tabla de retención",
+    "contexto": "El expediente de actas cumple dos años desde su cierre.",
+    "encabezados": ["Serie", "Gestión", "Central"],
+    "filas": [
+      ["Actas", "2 años", "8 años"],
+      ["Informes", "3 años", "4 años"],
+      ["Convenios", "5 años", "10 años"]
+    ],
+    "pregunta": "¿Qué paso corresponde para las actas según esta tabla?",
+    "textoAlternativo": "El expediente de actas cumple dos años desde su cierre. Serie Actas, Gestión 2 años, Central 8 años. Serie Informes, Gestión 3 años, Central 4 años. Serie Convenios, Gestión 5 años, Central 10 años. ¿Qué paso corresponde para las actas según esta tabla?",
+    "solucionTrasResponder": "Preparar la transferencia primaria al archivo central. Los plazos de esta tabla son ficticios y corresponden solo al caso.",
+    "videos": ["V17", "V18", "V20", "V21", "V23", "V24"],
+    "origen": "Caso didáctico original con datos ficticios"
+  },
+  {
+    "id": "F03",
+    "unidad": "Atención",
+    "ruta": "407 y 470",
+    "recurso": "F03.svg",
+    "titulo": "Una solicitud imprecisa",
+    "contexto": "Una persona llega a la ventanilla por segunda vez.",
+    "encabezados": ["Momento", "Conversación"],
+    "filas": [
+      ["Inicio", "«Vengo por el papel de la semana pasada»."],
+      ["Pista", "«Necesito comprobar que sí lo entregué»."],
+      ["Canal", "«No tengo acceso al correo»."]
+    ],
+    "pregunta": "¿Cómo aclararías la solicitud y qué canal ofrecerías?",
+    "textoAlternativo": "Una persona llega a la ventanilla por segunda vez. Momento Inicio, Conversación «Vengo por el papel de la semana pasada».. Momento Pista, Conversación «Necesito comprobar que sí lo entregué».. Momento Canal, Conversación «No tengo acceso al correo».. ¿Cómo aclararías la solicitud y qué canal ofrecerías?",
+    "solucionTrasResponder": "Pregunta si necesita la constancia de recepción y ofrece verificar el trámite en el punto presencial autorizado. No prometas una entrega sin revisar el registro.",
+    "videos": ["V03", "V12"],
+    "origen": "Caso didáctico original con datos ficticios"
+  },
+  {
+    "id": "F04",
+    "unidad": "Inventario",
+    "ruta": "407 y 470",
+    "recurso": "F04.svg",
+    "titulo": "Control de carpetas",
+    "contexto": "La bodega reporta un conteo físico de 21 carpetas.",
+    "encabezados": ["Hora", "Movimiento", "Cantidad"],
+    "filas": [
+      ["08:00", "Saldo inicial", "20"],
+      ["09:30", "Entrada", "6"],
+      ["10:15", "Salida", "4"]
+    ],
+    "pregunta": "¿Cuántas carpetas debe haber y qué diferencia encuentras?",
+    "textoAlternativo": "La bodega reporta un conteo físico de 21 carpetas. Hora 08:00, Movimiento Saldo inicial, Cantidad 20. Hora 09:30, Movimiento Entrada, Cantidad 6. Hora 10:15, Movimiento Salida, Cantidad 4. ¿Cuántas carpetas debe haber y qué diferencia encuentras?",
+    "solucionTrasResponder": "20 + 6 − 4 = 22. Falta una unidad frente al saldo esperado. Revisa el conteo y los soportes antes de ajustar.",
+    "videos": ["V13"],
+    "origen": "Caso didáctico original con datos ficticios"
+  },
+  {
+    "id": "F05",
+    "unidad": "Mensajería",
+    "ruta": "407 y 470",
+    "recurso": "F05.svg",
+    "titulo": "Control de entrega",
+    "contexto": "La instrucción exige entregar solo al receptor autorizado.",
+    "encabezados": ["Campo", "Registro del envío"],
+    "filas": [
+      ["Contenido", "Sobre cerrado · Uso restringido"],
+      ["Destino", "Archivo · Receptor ausente"],
+      ["Novedad", "Un visitante ofrece recibirlo."]
+    ],
+    "pregunta": "¿Cómo registrarías la novedad sin perder la custodia?",
+    "textoAlternativo": "La instrucción exige entregar solo al receptor autorizado. Campo Contenido, Registro del envío Sobre cerrado · Uso restringido. Campo Destino, Registro del envío Archivo · Receptor ausente. Campo Novedad, Registro del envío Un visitante ofrece recibirlo.. ¿Cómo registrarías la novedad sin perder la custodia?",
+    "solucionTrasResponder": "Registra hora y ausencia, conserva el sobre cerrado y aplica el procedimiento de devolución o reintento. La persona ofrecida no está autorizada.",
+    "videos": ["V05"],
+    "origen": "Caso didáctico original con datos ficticios"
+  },
+  {
+    "id": "F06",
+    "unidad": "Trabajo en equipo",
+    "ruta": "407 y 470",
+    "recurso": "F06.svg",
+    "titulo": "Relevo de las 14:00",
+    "contexto": "La persona de relevo necesita saber qué atender primero.",
+    "encabezados": ["Tarea", "Límite", "Estado"],
+    "filas": [
+      ["Enviar oficio", "14:15", "Falta firma"],
+      ["Contar útiles", "16:30", "Sin iniciar"],
+      ["Cerrar acta", "17:00", "En revisión"]
+    ],
+    "pregunta": "¿Qué indicarías primero al entregar el turno?",
+    "textoAlternativo": "La persona de relevo necesita saber qué atender primero. Tarea Enviar oficio, Límite 14:15, Estado Falta firma. Tarea Contar útiles, Límite 16:30, Estado Sin iniciar. Tarea Cerrar acta, Límite 17:00, Estado En revisión. ¿Qué indicarías primero al entregar el turno?",
+    "solucionTrasResponder": "Explica que el oficio vence a las 14:15 y requiere firma. Acuerda quién gestiona la autorización y registra la entrega de la tarea.",
+    "videos": [],
+    "origen": "Caso didáctico original con datos ficticios"
+  },
+  {
+    "id": "F07",
+    "unidad": "Lectura de la oferta",
+    "ruta": "407 y 470",
+    "recurso": "F07.svg",
+    "titulo": "Dos fichas, un código",
+    "contexto": "Datos de entrenamiento de una entidad ficticia.",
+    "encabezados": ["Dato", "Ficha A", "Ficha B"],
+    "filas": [
+      ["Código", "407", "407"],
+      ["Grado", "04", "02"],
+      ["Vacantes", "1", "3"]
+    ],
+    "pregunta": "¿Cuántas vacantes tiene la ficha del grado 04?",
+    "textoAlternativo": "Datos de entrenamiento de una entidad ficticia. Dato Código, Ficha A 407, Ficha B 407. Dato Grado, Ficha A 04, Ficha B 02. Dato Vacantes, Ficha A 1, Ficha B 3. ¿Cuántas vacantes tiene la ficha del grado 04?",
+    "solucionTrasResponder": "Una. El código compartido no permite sumar las vacantes. En una oferta real revisa también entidad, modalidad y OPEC.",
+    "videos": ["V07"],
+    "origen": "Caso didáctico original con datos ficticios"
+  },
+  {
+    "id": "F08",
+    "unidad": "Redacción",
+    "ruta": "407",
+    "recurso": "F08.svg",
+    "titulo": "Revisión antes del envío",
+    "contexto": "El soporte aprobado es la referencia para revisar el oficio.",
+    "encabezados": ["Campo", "Soporte", "Borrador"],
+    "filas": [
+      ["Destino", "Archivo", "Caja"],
+      ["Radicado", "0187", "0187"],
+      ["Anexo", "Plano", "Acta"]
+    ],
+    "pregunta": "¿Qué dos campos corregirías antes de enviar el oficio?",
+    "textoAlternativo": "El soporte aprobado es la referencia para revisar el oficio. Campo Destino, Soporte Archivo, Borrador Caja. Campo Radicado, Soporte 0187, Borrador 0187. Campo Anexo, Soporte Plano, Borrador Acta. ¿Qué dos campos corregirías antes de enviar el oficio?",
+    "solucionTrasResponder": "Destino y anexo. Sustituye Caja por Archivo y Acta por Plano. El radicado coincide.",
+    "videos": ["V14"],
+    "origen": "Caso didáctico original con datos ficticios"
+  },
+  {
+    "id": "F09",
+    "unidad": "Sistemas",
+    "ruta": "407",
+    "recurso": "F09.svg",
+    "titulo": "Registro de solicitudes",
+    "contexto": "Ordena por fecha ascendente sin separar los registros.",
+    "encabezados": ["Radicado", "Área", "Recibido"],
+    "filas": [
+      ["0185", "Compras", "12 de mayo"],
+      ["0186", "Archivo", "10 de mayo"],
+      ["0187", "Caja", "11 de mayo"]
+    ],
+    "pregunta": "¿Qué fila debe quedar primero y cómo la moverías?",
+    "textoAlternativo": "Ordena por fecha ascendente sin separar los registros. Radicado 0185, Área Compras, Recibido 12 de mayo. Radicado 0186, Área Archivo, Recibido 10 de mayo. Radicado 0187, Área Caja, Recibido 11 de mayo. ¿Qué fila debe quedar primero y cómo la moverías?",
+    "solucionTrasResponder": "0186, Archivo, 10 de mayo. Ordena la tabla completa por fecha para conservar la asociación de cada fila.",
+    "videos": ["V09"],
+    "origen": "Caso didáctico original con datos ficticios"
+  },
+  {
+    "id": "F10",
+    "unidad": "Logística",
+    "ruta": "470",
+    "recurso": "F10.svg",
+    "titulo": "Material para la jornada",
+    "contexto": "Almacén entrega únicamente paquetes completos.",
+    "encabezados": ["Dato", "Detalle"],
+    "filas": [
+      ["Grupos", "20 en la mañana y 15 en la tarde"],
+      ["Consumo", "2 formatos por asistente"],
+      ["Empaque", "20 formatos por paquete"]
+    ],
+    "pregunta": "¿Cuántos paquetes necesitas y cuántos formatos sobrarán?",
+    "textoAlternativo": "Almacén entrega únicamente paquetes completos. Dato Grupos, Detalle 20 en la mañana y 15 en la tarde. Dato Consumo, Detalle 2 formatos por asistente. Dato Empaque, Detalle 20 formatos por paquete. ¿Cuántos paquetes necesitas y cuántos formatos sobrarán?",
+    "solucionTrasResponder": "Son 35 personas y 70 formatos. Cuatro paquetes de 20 contienen 80 formatos. Sobran 10.",
+    "videos": ["V16", "V15", "V25"],
+    "origen": "Caso didáctico original con datos ficticios"
+  },
+  {
+    "id": "F11",
+    "unidad": "Calidad",
+    "ruta": "470",
+    "recurso": "F11.svg",
+    "titulo": "Indicador de puntualidad",
+    "contexto": "La meta es entregar a tiempo al menos el 90 % del total.",
+    "encabezados": ["Turno", "Envíos", "A tiempo"],
+    "filas": [
+      ["Mañana", "12", "10"],
+      ["Tarde", "8", "7"],
+      ["Cierre", "20", "17"]
+    ],
+    "pregunta": "¿Se cumplió la meta? ¿Qué fase de PHVA compara el resultado?",
+    "textoAlternativo": "La meta es entregar a tiempo al menos el 90 % del total. Turno Mañana, Envíos 12, A tiempo 10. Turno Tarde, Envíos 8, A tiempo 7. Turno Cierre, Envíos 20, A tiempo 17. ¿Se cumplió la meta? ¿Qué fase de PHVA compara el resultado?",
+    "solucionTrasResponder": "17 de 20 equivale al 85 %. Faltan cinco puntos porcentuales. La comparación pertenece a Verificar. Modificar la ruta es Actuar.",
+    "videos": ["V11", "V26"],
+    "origen": "Caso didáctico original con datos ficticios"
+  }
+]

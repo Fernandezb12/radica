@@ -1,0 +1,492 @@
+import { createPortal } from "react-dom";
+import { useState, useEffect, useRef } from "react";
+import type { Props } from "./Pages.tsx";
+import { actions, retrieve, topicFor, widgets } from "./knowledge.ts";
+import { Art, Sheet } from "./Visual.tsx";
+import { local } from "./sync.ts";
+import { bank, pool } from "../bank.ts";
+import { stats, type RecordRun } from "./model.ts";
+import { lessons } from "./material.ts";
+import { lessons4, Example } from "./Aula.tsx";
+import { Stock } from "./Challenges.tsx";
+import { z } from "zod";
+const schema = z.object({
+  text: z.string().max(850),
+  visual: z.enum(widgets),
+  practice: z
+    .object({
+      question: z.string(),
+      answer: z.int().min(0).max(2),
+      options: z.array(z.string()).length(3),
+      why: z.string(),
+    })
+    .optional(),
+});
+type Reply = z.infer<typeof schema>;
+type Message = { label: string; reply: Reply; unit: number; ai: boolean };
+function Markdown({ text }: { text: string }) {
+  const [count, C] = useState(
+    matchMedia("(prefers-reduced-motion:reduce)").matches ||
+      document.querySelector(".reduce")
+      ? text.length
+      : 0,
+  );
+  useEffect(() => {
+    const t = setInterval(
+      () =>
+        C((n) => {
+          if (n >= text.length) clearInterval(t);
+          return n + 14;
+        }),
+      18,
+    );
+    return () => clearInterval(t);
+  }, [text]);
+  return (
+    <div>
+      {text
+        .slice(0, count)
+        .split("\n")
+        .map((line, i) => (
+          <p key={i}>
+            {line
+              .replace(/^- /, "• ")
+              .split("**")
+              .map((v, k) => (k % 2 ? <strong key={k}>{v}</strong> : v))}
+          </p>
+        ))}
+    </div>
+  );
+}
+function Widget({ m }: { m: Message }) {
+  const [a, A] = useState(-1),
+    u = lessons4[m.unit],
+    q = m.reply.practice ?? {
+      question: u.practicaGuiada.pregunta,
+      options: u.practicaGuiada.opciones,
+      answer: u.practicaGuiada.indiceCorrecto,
+      why: u.practicaGuiada.explicacion,
+    };
+  switch (m.reply.visual) {
+    case "inventario":
+      return <Stock />;
+    case "tabla":
+      return (
+        <Sheet
+          headers={["Dato", "Aplicación"]}
+          rows={[[u.unidad, u.ejemplo]]}
+        />
+      );
+    case "tarjeta":
+      return (
+        <details>
+          <summary>{q.question}</summary>
+          {q.why}
+        </details>
+      );
+    case "pregunta":
+      return (
+        <>
+          <h3>{q.question}</h3>
+          {q.options.map((o, i) => (
+            <button
+              className="option"
+              aria-pressed={a === i}
+              key={i}
+              onClick={() => A(i)}
+            >
+              {o}
+            </button>
+          ))}
+          {a >= 0 && (
+            <p>
+              {a === q.answer ? "✓ Correcto" : "Vuelve a comparar"} · {q.why}
+            </p>
+          )}
+          <small>
+            Práctica sin nota {m.ai ? "· Generada, sin revisión" : ""}
+          </small>
+        </>
+      );
+    case "documento":
+      return (
+        <details>
+          <summary>Ver el documento de ejemplo</summary>
+          <p>{u.ejemplo}</p>
+          <Art id={u.figura} />
+        </details>
+      );
+    case "mapa":
+      return (
+        <div className="flow">
+          {u.unidad} → {u.objetivo} → {u.ejemplo}
+        </div>
+      );
+    case "razonamiento":
+      return (
+        <ol>
+          <li>{u.objetivo}</li>
+          <li>{u.ejemplo}</li>
+        </ol>
+      );
+    default:
+      return <Example i={m.unit} />;
+  }
+}
+export function Radi({
+  p,
+  go,
+  launch,
+  page,
+  record,
+  dock,
+}: { dock: HTMLSpanElement; page: string; record?: RecordRun } & Props) {
+  const [open, O] = useState(false),
+    [text, T] = useState(""),
+    [history, H] = useState<Message[]>([]),
+    [busy, B] = useState(false),
+    [ai, G] = useState(false),
+    [quota, Q] = useState<{
+      used: number;
+      total: number;
+      limit: number;
+      project: number;
+      estimated: number;
+    }>(),
+    [notice, N] = useState("");
+  const end = useRef<HTMLDivElement>(null),
+    panel = useRef<HTMLDivElement>(null),
+    btn = useRef<HTMLButtonElement>(null);
+  const st = stats(p.data),
+    j = p.data.pref.job,
+    [section, key] = page.split("/"),
+    h = st.errors[0];
+  const question =
+    record && record.mode !== "Turno"
+      ? bank[record.ids[record.pos]]
+      : undefined;
+  const chosen = record?.answers[record.pos] ?? -1;
+  const unit =
+    question?.unit ??
+    (section === "Aula"
+      ? Math.max(
+          0,
+          key?.startsWith("TRD-") ? 1 : lessons4.findIndex((x) => x.id === key),
+        )
+      : section === "Lección"
+        ? (lessons[+key]?.unit ?? 0)
+        : h
+          ? bank[h.id].unit
+          : 0);
+  const body = (t: number, intent: number) => ({
+    profile: p.id,
+    job: j,
+    unit: t,
+    intent,
+    ...(question && !question.transfer && question.unit === t && chosen >= 0
+      ? { id: question.id, answer: chosen }
+      : {}),
+  });
+  const can =
+    local &&
+    p.created &&
+    !!p.last &&
+    !p.queue.length &&
+    (!question || (chosen >= 0 && !question.transfer));
+  async function request(
+    cmd: string,
+    t: number,
+    intent: number,
+    signal: AbortSignal,
+  ) {
+    const response = await fetch("/api/radica", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ cmd, args: body(t, intent) }),
+      cache: "no-store",
+      signal,
+    });
+    return response.json();
+  }
+  const current = useRef<AbortController | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    const ctrl = new AbortController();
+    current.current = ctrl;
+    panel.current?.focus();
+    if (can)
+      request("availability", unit, 0, ctrl.signal)
+        .then((x) => Q(x.budget))
+        .catch(() => Q(undefined));
+    const resize = () => {
+      if (panel.current && visualViewport)
+        panel.current.style.height = visualViewport.height + "px";
+    };
+    resize();
+    visualViewport?.addEventListener("resize", resize);
+    return () => {
+      ctrl.abort();
+      visualViewport?.removeEventListener("resize", resize);
+    };
+  }, [open]);
+  useEffect(() => {
+    if (history.length)
+      panel.current
+        ?.querySelector(".thread4 section:last-of-type")
+        ?.scrollIntoView({ block: "start" });
+  }, [history.length, busy]);
+  async function send(intent: number, input = "") {
+    const t = input
+        ? topicFor(input, unit, j)
+        : intent === 7 && h
+          ? bank[h.id].unit
+          : unit,
+      u = retrieve(t);
+    const expl =
+      question && chosen >= 0 ? question.options[chosen]?.why : undefined;
+    const normative = /ley|artículo|decreto|norma|acuerdo|oficial/i.test(input);
+    const weak = st.errors.filter((x) => bank[x.id].unit === t);
+    const answers = [
+      u.theory,
+      u.example,
+      u.example,
+      expl ??
+        "Primero elige una opción en la actividad. Al responder podrás contrastar tu decisión con la regla del caso.",
+      u.guide,
+      "Ensaya una decisión distinta. Esta práctica no cambia tu nota.",
+      "Inténtalo antes de consultar la explicación.",
+      weak.length
+        ? "Hoy te propongo cinco minutos de **" +
+          u.topic +
+          "**. Tienes " +
+          weak.length +
+          " casos por revisar. Empieza con el ejemplo y vuelve a resolver uno sin ayuda."
+        : "Prueba la estación de **" +
+          u.topic +
+          "** y comprueba lo aprendido con una ficha.",
+    ];
+    let reply: Reply = {
+      text: normative
+        ? "Puedo respaldar estos puntos. Si tu duda requiere otra norma o un plazo específico, consulta el texto aplicable.\n" +
+          u.refs.map((x) => "- " + x.text).join("\n")
+        : answers[intent],
+      visual: (
+        [
+          "documento",
+          "mapa",
+          t === 3 ? "inventario" : "proceso",
+          "razonamiento",
+          "tarjeta",
+          "pregunta",
+          "pregunta",
+          "documento",
+        ] as const
+      )[intent],
+    };
+    B(true);
+    N("");
+    T("");
+    let generated = false;
+    if (ai && can && quota && !normative && current.current) {
+      try {
+        const x = await request(
+          "radi",
+          t,
+          intent,
+          AbortSignal.any([current.current.signal, AbortSignal.timeout(15500)]),
+        );
+        if (x.budget) Q(x.budget);
+        reply = schema.parse(x.result);
+        generated = true;
+      } catch {
+        N(
+          "Gemini no está disponible o alcanzó el límite. Continúa con la guía editorial.",
+        );
+      }
+    }
+    if (!current.current?.signal.aborted)
+      H((prev) => [
+        ...prev.slice(-7),
+        { unit: t, label: input || actions[intent], reply, ai: generated },
+      ]);
+    B(false);
+  }
+  const last = history.at(-1),
+    topic = last?.unit ?? unit;
+  const similar = pool(j).find(
+    (q) =>
+      q.unit === topic &&
+      !q.transfer &&
+      q.id !== question?.id &&
+      !st.rows.some((x) => x.id === q.id),
+  );
+  return (
+    <>
+      {createPortal(
+        <button
+          className="radiButton"
+          aria-label="Preguntar a Radi"
+          ref={btn}
+          onClick={() => O(true)}
+        >
+          <Art id="radi-saluda" size={49} />
+        </button>,
+        dock,
+      )}
+      {open && (
+        <div
+          tabIndex={-1}
+          ref={panel}
+          className="radiPanel"
+          role="dialog"
+          aria-label="Tutor Radi"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              O(false);
+              btn.current?.focus();
+            }
+          }}
+        >
+          <div className="spread">
+            <Art
+              size={62}
+              id={
+                busy
+                  ? "radi-piensa"
+                  : !last
+                    ? "radi-saluda"
+                    : question && chosen >= 0 && !question.options[chosen].ok
+                      ? "radi-acompana"
+                      : "radi-estudia"
+              }
+              play
+            />
+            <div>
+              <b>Radi · {lessons4[topic].unidad}</b>
+              <div>Guía de estudio · {j ? "470" : "407"}</div>
+            </div>
+            <button
+              onClick={() => {
+                O(false);
+                btn.current?.focus();
+              }}
+            >
+              Cerrar
+            </button>
+          </div>
+          <div className="thread4">
+            <small>
+              {can && quota
+                ? ai
+                  ? "Gemini seleccionado · Revisa la respuesta"
+                  : "Guía local · Gemini opcional"
+                : "Guía local · Gemini inactivo"}
+            </small>
+            <h3>¿Qué quieres entender?</h3>
+            <p>
+              Consulto el material del cargo. Evita incluir datos personales.
+              Las preguntas libres se interpretan por tema e intención en este
+              equipo.
+            </p>
+            {history.map((m, i) => (
+              <section key={i + m.label}>
+                <b>{m.label}</b>
+                <small>
+                  {m.ai
+                    ? "Gemini · Borrador de práctica"
+                    : "Material de Radica"}{" "}
+                  · {lessons4[m.unit].unidad}
+                </small>
+                <Markdown text={m.reply.text} />
+                <Widget m={m} />
+                <details>
+                  <summary>Fuentes para contrastar</summary>
+                  {retrieve(m.unit).refs.map((d) => (
+                    <p key={d.url}>
+                      {d.text}{" "}
+                      <a href={d.url} rel="noreferrer" target="_blank">
+                        {d.name}
+                      </a>
+                    </p>
+                  ))}
+                </details>
+              </section>
+            ))}
+            {busy && <p role="status">Preparando explicación…</p>}
+            {notice && <p role="status">{notice}</p>}
+            {last && (
+              <div className="row">
+                <button
+                  onClick={() => {
+                    O(false);
+                    go("Aula/" + lessons4[topic].id);
+                  }}
+                >
+                  Abrir tema
+                </button>
+                {similar && (
+                  <button onClick={() => launch("Práctica", [similar.id])}>
+                    Resolver caso nuevo
+                  </button>
+                )}
+              </div>
+            )}
+            <div className="row">
+              {actions.map((v, i) => (
+                <button key={v} disabled={busy} onClick={() => send(i)}>
+                  {v}
+                </button>
+              ))}
+            </div>
+            <div ref={end} />
+          </div>
+          {can && quota && (
+            <label>
+              <input
+                type="checkbox"
+                checked={ai}
+                onChange={(e) => G(e.target.checked)}
+              />{" "}
+              Usar Gemini · {quota.used}/8 hoy · proyecto {quota.total}/32 · ≈
+              {quota.estimated} tokens con salida máxima. Solo contexto
+              académico.
+            </label>
+          )}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (text.trim() && !busy)
+                send(
+                  /ejemplo|visual/i.test(text)
+                    ? 2
+                    : /equivo|error/i.test(text)
+                      ? 3
+                      : /pista/i.test(text)
+                        ? 4
+                        : /practica|pregunta/i.test(text)
+                          ? 6
+                          : /estudi/i.test(text)
+                            ? 7
+                            : /fácil|sencill/i.test(text)
+                              ? 1
+                              : 0,
+                  text,
+                );
+            }}
+          >
+            <input
+              maxLength={220}
+              aria-label="Pregunta a Radi"
+              placeholder="Ej. ¿Cómo leo una TRD?"
+              value={text}
+              onChange={(e) => T(e.target.value)}
+            />
+            <button className="primary" disabled={!text.trim() || busy}>
+              Enviar
+            </button>
+          </form>
+        </div>
+      )}
+    </>
+  );
+}

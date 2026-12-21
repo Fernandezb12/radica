@@ -1,0 +1,550 @@
+import { support } from "./support.ts";
+import { deep } from "./deep.ts";
+import { useRef } from "react";
+import { Sheet, sound, Art } from "./Visual.tsx";
+import { lessons4 } from "./Aula.tsx";
+import { useState, useEffect } from "react";
+import { Tutor } from "../tutor/Tutor.tsx";
+import { Desk, steps, Figure, Receipt } from "../turn.tsx";
+import {
+  bank,
+  jobs,
+  grade,
+  units,
+  sources,
+  date,
+  select,
+  pool,
+  left,
+} from "../bank.ts";
+import { Clock, Bookmark, Flag, ArrowRight } from "lucide-react";
+import { change } from "./controller.ts";
+import {
+  exam as assessment,
+  stats,
+  type Profile,
+  type RecordRun,
+} from "./model.ts";
+import type { Go } from "./Profiles.tsx";
+export type Launch = (
+  mode: string,
+  list: number[],
+  min?: number,
+  lesson?: number,
+) => void;
+const toggle = (a: number[], i: number) =>
+  a.includes(i) ? a.filter((x) => x !== i) : [...a, i];
+const item4 = (id: number) => (id >= 300 ? deep[id - 300] : bank[id]);
+export function Source({ unit, id }: { unit: number; id?: number }) {
+  const [name, url] = sources[units[unit][5]];
+  return (
+    <p className="source">
+      {unit === 0 && (id === undefined || id < 5)
+        ? "Regla verificada"
+        : "Datos del ejercicio · Para ampliar"}{" "}
+      ·{" "}
+      <a href={url} target="_blank" rel="noreferrer">
+        {name} ↗
+      </a>{" "}
+      · {date}
+    </p>
+  );
+}
+export function Activity({
+  p,
+  record,
+  launch,
+  go,
+  finish,
+  review,
+}: {
+  p: Profile;
+  record: RecordRun;
+  launch: Launch;
+  go: Go;
+  finish: (r: RecordRun, auto?: boolean) => void;
+  review: (id: number) => void;
+}) {
+  const s = structuredClone(record),
+    j = s.job,
+    exam = assessment(s),
+    desk = s.mode === "Turno",
+    turn = j === 1 ? [0, 1, 2, 3, 6, 7, 8] : [0, 1, 2, 3, 4, 5];
+  const start = useRef(performance.now());
+  const [tab, T] = useState(exam),
+    [now, N] = useState(Date.now());
+  const stars = Object.keys(p.data.stars)
+    .filter((k) => p.data.stars[k])
+    .map(Number);
+  const seen = stats(p.data, j).rows.map((h) => h.id),
+    available = pool(j)
+      .filter((q) => !q.transfer)
+      .map((q) => q.id);
+  function save() {
+    if (!s.done)
+      change(p, (d) => {
+        if (!d.runs[s.rid].done) d.runs[s.rid] = s;
+      });
+  }
+  useEffect(() => {
+    if (!s.end || s.done) return;
+    const t = setInterval(() => N(Date.now()), 400);
+    return () => clearInterval(t);
+  }, [s.end, s.done]);
+
+  const k = s.pos,
+    id = s.ids[k],
+    q = item4(id),
+    a = s.answers[k],
+    u = units[q.unit],
+    step = turn[k],
+    answered = a >= 0 && !exam;
+  const doc = id < 300 ? support(id) : null;
+  function move(i: number) {
+    s.pos = i;
+    start.current = performance.now();
+    save();
+    T(exam || s.mode === "Profundo");
+    window.scrollTo(0, 0);
+  }
+  function answer(i: number) {
+    if (s.end && Date.now() >= s.end) return finish(s, true);
+    if (s.answers[k] === -1) {
+      s.seconds ??= {};
+      s.seconds[k] = (performance.now() - start.current) / 1000;
+    }
+    s.answers[k] = i;
+    if (!exam && grade(id, i)) sound(p);
+    save();
+  }
+  const ok = (n: number) =>
+    desk || s.mode === "Profundo"
+      ? s.answers[n] === 0
+      : grade(s.ids[n], s.answers[n]);
+  if (s.done) {
+    const fail = s.ids.filter((_, i) => !ok(i));
+    return (
+      <>
+        <small>
+          {s.mode} · {jobs[j]}
+        </small>
+        <h1>
+          {fail.length ? "Revisa tus decisiones" : "¡Recorrido completo!"}
+        </h1>
+        <div className="flow">
+          {s.ids.length - fail.length} de {s.ids.length}{" "}
+          {s.ids.length === 1 ? "acierto" : "aciertos"} ·{" "}
+          {s.answers.filter((x) => x < 0).length} omitidas ·{" "}
+          {Math.round((s.done - s.start) / 1000)} s
+        </div>
+        <p>
+          Se conserva la primera entrega confirmada de este intento. Los
+          intentos diferentes se añaden a tu historial.
+        </p>
+        <h3>Siguiente sesión</h3>
+        <div className="row">
+          <button
+            className="primary"
+            onClick={() =>
+              desk
+                ? launch("Transferencia", [j === 1 ? 52 : 37])
+                : fail.length
+                  ? review(fail[0])
+                  : launch("Práctica", select(available, 3, seen))
+            }
+          >
+            {desk
+              ? "Probar otro expediente"
+              : fail.length
+                ? "Practicar este error"
+                : "Resolver tres casos"}{" "}
+            <ArrowRight />
+          </button>
+          <button onClick={() => go("Progreso")}>Ver progreso</button>
+        </div>
+        {!desk && (
+          <p>
+            {[...new Set(s.ids.map((i) => item4(i).unit))]
+              .map((t) => {
+                const list = s.ids.filter((i) => item4(i).unit === t);
+                return (
+                  units[t][0] +
+                  " " +
+                  list.filter((i) => ok(s.ids.indexOf(i))).length +
+                  "/" +
+                  list.length
+                );
+              })
+              .join(" · ")}
+          </p>
+        )}
+        {s.ids.map((i, n) => (
+          <details key={n} open={!ok(n)}>
+            <summary>
+              {ok(n) ? "✓ Acierto" : s.answers[n] < 0 ? "Omitida" : "Revisar"} ·{" "}
+              {desk
+                ? steps[turn[n]][0]
+                : units[item4(i).unit][0] + " · " + (n + 1)}
+            </summary>
+            {desk ? (
+              <p>
+                {steps[turn[n]][3]} · {steps[turn[n]][4]}
+              </p>
+            ) : (
+              <>
+                {i >= 300 && <p>{deep[i - 300].doc.note}</p>}
+                <p>{item4(i).task}</p>
+                <Explanation id={i} a={s.answers[n]} offset={s.order[n]} />
+                {i < 300 && (
+                  <>
+                    <button
+                      onClick={() => go("Aula/" + lessons4[item4(i).unit].id)}
+                    >
+                      Abrir taller del tema
+                    </button>
+                    <button onClick={() => go("Revisar/" + i + "/" + s.rid)}>
+                      Ver paso de la lección
+                    </button>
+                    <Tutor
+                      key={p.id}
+                      job={j}
+                      id={i}
+                      answer={s.answers[n]}
+                      excluded={s.ids}
+                    />
+                  </>
+                )}
+              </>
+            )}
+          </details>
+        ))}
+      </>
+    );
+  }
+  return (
+    <>
+      <div className="spread">
+        <h2>
+          {s.mode}{" "}
+          {s.mode === "Integral" ? "· Bloque " + (1 + Math.floor(k / 10)) : ""}{" "}
+          · {k + 1} de {s.ids.length}
+        </h2>
+        {!!s.end && (
+          <strong>
+            <Clock /> {Math.floor(left(s.end, now) / 60)} min{" "}
+            {left(s.end, now) % 60} s
+          </strong>
+        )}
+      </div>
+      {exam && (
+        <div className="spread">
+          <span>
+            {!s.end ? "Sin reloj · " : ""}
+            {s.answers.filter((x) => x >= 0).length} respondidas ·{" "}
+            {s.answers.filter((x) => x < 0).length} pendientes
+          </span>
+          <button
+            onClick={() => {
+              if (
+                confirm(
+                  "¿Abandonar este examen? Se conservarán las respuestas sin calificar. No podrás continuar el intento.",
+                )
+              ) {
+                change(p, (d) => {
+                  d.runs[s.rid].abandoned = true;
+                });
+                go("Simulacros");
+              }
+            }}
+          >
+            Abandonar
+          </button>
+        </div>
+      )}
+      <progress
+        aria-label="Preguntas respondidas"
+        max={s.ids.length}
+        value={s.answers.filter((x) => x >= 0).length}
+      />
+      {exam && (
+        <div className="row">
+          {s.ids.map((i, n) => (
+            <button
+              className="num"
+              key={i}
+              aria-pressed={k === n}
+              onClick={() => move(n)}
+            >
+              {n + 1}
+              {s.marks.includes(i) ? " ⚑" : s.answers[n] >= 0 ? " ✓" : ""}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="split">
+        <aside className={tab ? "hide" : ""}>
+          <small>{desk ? "Turno de oficina" : "Material del caso"}</small>
+          <h2>{desk ? "Petición de copia" : u[0]}</h2>
+          {desk ? (
+            <>
+              {turn.map((v, n) => (
+                <p key={n} className={k === n ? "active" : ""}>
+                  {n < k ? "✓ " : ""}
+                  {steps[v][0]}
+                </p>
+              ))}
+              {(k > 1 || (k === 1 && answered)) && (
+                <Receipt answers={s.answers.slice(0, k + 1)} />
+              )}
+            </>
+          ) : (
+            <>
+              {id >= 300 ? (
+                <>
+                  <h3>{deep[id - 300].doc.title}</h3>
+                  <p>{deep[id - 300].doc.note}</p>
+                </>
+              ) : (
+                doc && (
+                  <>
+                    <h3>{doc.type}</h3>
+                    {doc.rows.length ? (
+                      <Sheet
+                        headers={doc.headers}
+                        rows={
+                          id === 0 && answered
+                            ? [doc.rows[0], ["Nueva", "0187"]]
+                            : doc.rows
+                        }
+                      />
+                    ) : (
+                      <Art id={lessons4[q.unit].figura} size={106} />
+                    )}
+                  </>
+                )
+              )}
+              {!exam && !q.transfer && (
+                <>
+                  <details>
+                    <summary>Ver modelo de referencia</summary>
+                    <Figure unit={q.unit} />
+                  </details>
+                  <details>
+                    <summary>Pista del tutor</summary>
+                    <p>{u[1]}</p>
+                    <p>{u[3]}</p>
+                  </details>
+                  <details>
+                    <summary>Explícalo con otro ejemplo</summary>
+                    <p>{u[4]}</p>
+                  </details>
+                </>
+              )}
+            </>
+          )}
+          {!exam && (
+            <Source
+              id={desk ? undefined : q.id}
+              unit={desk ? (step < 2 ? 0 : step === 2 ? 2 : q.unit) : q.unit}
+            />
+          )}
+        </aside>
+        <div>
+          <button className="mobile" onClick={() => T(!tab)}>
+            {tab ? "Documento" : "Pregunta"}
+          </button>
+          <div className={tab ? "" : "smallHide"}>
+            {desk ? (
+              !answered ? (
+                <Desk
+                  key={k}
+                  step={step}
+                  onAnswer={(ok) => answer(ok ? 0 : 1)}
+                />
+              ) : (
+                <section className="sheet">
+                  <h2>
+                    {a === 0 ? "¡Correcto!" : "Corrección del expediente"}
+                  </h2>
+                  <b>{steps[step][3]}</b>
+                  <p>{steps[step][4]}</p>
+                </section>
+              )
+            ) : (
+              <section className="sheet">
+                <div className="spread">
+                  <small>
+                    {id >= 300
+                      ? "Expediente " + (1 + Math.floor((id - 300) / 3))
+                      : "Caso de práctica · R" + id}
+                  </small>
+                  <button
+                    aria-pressed={(exam ? s.marks : stars).includes(id)}
+                    onClick={() => {
+                      if (exam) s.marks = toggle(s.marks, id);
+                      else change(p, (d) => (d.stars[id] = !d.stars[id]));
+                      save();
+                    }}
+                  >
+                    {exam ? <Flag /> : <Bookmark />}
+                    {exam ? "Marcar" : "Favorito"}
+                  </button>
+                </div>
+                {id >= 300 && (
+                  <p className="mobile">{deep[id - 300].doc.note}</p>
+                )}
+                <h3>{q.task}</h3>
+                {!exam && (
+                  <button
+                    className="plain"
+                    onClick={() => {
+                      T(false);
+                      requestAnimationFrame(() =>
+                        document.querySelector("aside")?.scrollIntoView(),
+                      );
+                    }}
+                  >
+                    Ver el documento
+                  </button>
+                )}
+                {!answered && (
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={!!s.sure[k]}
+                      onChange={() => {
+                        s.sure[k] = !s.sure[k];
+                        save();
+                      }}
+                    />{" "}
+                    Seguridad alta (opcional)
+                  </label>
+                )}
+                {[0, 1, 2].map((n) => {
+                  const i = (n + s.order[k]) % 3;
+                  return (
+                    <button
+                      key={n}
+                      className={
+                        "option " +
+                        (answered
+                          ? q.options[i].ok
+                            ? "right4"
+                            : i === a
+                              ? "wrong4"
+                              : ""
+                          : "")
+                      }
+                      disabled={answered}
+                      aria-pressed={a === i}
+                      onClick={() => answer(i)}
+                    >
+                      {"ABC"[n]} · {q.options[i].label}
+                      {answered && (
+                        <strong>
+                          {q.options[i].ok
+                            ? " ✓ Respuesta correcta"
+                            : i === a
+                              ? " ✕ Tu respuesta"
+                              : ""}
+                        </strong>
+                      )}
+                    </button>
+                  );
+                })}
+                {answered && (
+                  <>
+                    <Explanation id={id} a={a} offset={s.order[k]} />
+                    <button onClick={() => review(id)}>
+                      Practicar uno parecido
+                    </button>
+                    {!grade(id, a) && (
+                      <>
+                        <button
+                          onClick={() => go("Aula/" + lessons4[q.unit].id)}
+                        >
+                          Abrir taller del tema
+                        </button>
+                        <button
+                          onClick={() => go("Revisar/" + id + "/" + s.rid)}
+                        >
+                          Ver paso de la lección
+                        </button>
+                      </>
+                    )}
+                    <Tutor
+                      key={p.id}
+                      job={j}
+                      id={id}
+                      answer={a}
+                      excluded={s.ids}
+                    />
+                  </>
+                )}
+              </section>
+            )}
+            <div className="row">
+              {exam && k > 0 && (
+                <button onClick={() => move(k - 1)}>Anterior</button>
+              )}
+              {(answered || exam) && k < s.ids.length - 1 && (
+                <button className="primary" onClick={() => move(k + 1)}>
+                  Siguiente <ArrowRight />
+                </button>
+              )}
+              {(exam || (answered && k === s.ids.length - 1)) && (
+                <button className="primary" onClick={() => finish(s)}>
+                  Entregar
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+export function Explanation({
+  id,
+  a,
+  offset = 0,
+}: {
+  id: number;
+  a: number;
+  offset?: number;
+}) {
+  const q = item4(id);
+  return (
+    <div role="status" className="explain4">
+      {a < 0 && <p>Sin responder</p>}
+      <b>{q.options[a]?.ok ? "¡Correcto!" : "Revisa la decisión"}</b>
+      <details open>
+        <summary>Ver por qué</summary>
+        {[0, 1, 2].map((n) => {
+          const i = (n + offset) % 3,
+            o = q.options[i];
+          return (
+            <p key={i} className={o.ok ? "right4" : i === a ? "wrong4" : ""}>
+              {"ABC"[n]} ·
+              <strong>
+                {o.ok
+                  ? "✓ Respuesta correcta · "
+                  : i === a
+                    ? "✕ Tu respuesta · "
+                    : ""}
+                {o.label}
+                {i === a ? " (tu elección)" : ""}
+              </strong>{" "}
+              · {o.why}
+            </p>
+          );
+        })}
+      </details>
+      {id < 300 ? (
+        <Source id={q.id} unit={q.unit} />
+      ) : (
+        <small>Regla del expediente ficticio</small>
+      )}
+    </div>
+  );
+}

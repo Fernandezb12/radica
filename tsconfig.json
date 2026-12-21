@@ -1,1 +1,15 @@
-{"compilerOptions":{"strict":true,"target":"ES2023","module":"ESNext","moduleResolution":"Bundler","jsx":"react-jsx","allowImportingTsExtensions":true,"noEmit":true,"types":["vite/client"],"skipLibCheck":true},"include":["*.ts","*.tsx"]}
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "types": ["vite/client"],
+    "skipLibCheck": true
+  },
+  "include": ["*.ts", "*.tsx","academy/*.tsx","academy/*.ts", "server/*.ts", "tutor/*.ts", "tutor/*.tsx"]
+}
+

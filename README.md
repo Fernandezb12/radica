@@ -1,36 +1,20 @@
-# Radica
+# Radica · Academia de práctica
 
-[Estudiar en Radica](https://fernandezb12.github.io/radica/) · [Matriz de ejercicios](MATRIZ.csv) · [Guía editorial](FUENTES.md)
+Radica 4.1. La web pública guarda el avance en este navegador. El servidor local y su base tienen almacenamiento separado. Consulta [la entrega y las pruebas](FASE_41.md), [el acceso local](ACCESO_Y_SYNC.md) y [la guía de Radi](GEMINI.md).
 
-Academia independiente de práctica para el nivel asistencial en Colombia. Abre una ruta, inicia el turno de oficina y registra los anexos de una petición. La explicación muestra qué cambiaría en el expediente. Después puedes probar una situación distinta.
+## Revisión rápida
 
-## Alcance
+Con Node 24, ejecuta npm ci para una instalación nueva. Luego npm run build y npm run review. Abre http://127.0.0.1:4193/radica/. La prueba de sincronización utiliza una base PostgreSQL integrada en ese PC. En una segunda ventana privada puedes vincular un perfil sin publicar nada.
 
-- 11 unidades en total. Cada ruta recorre 7 comunes y 2 específicas. La general reutiliza las administrativas y permite priorizar un énfasis.
-- 60 preguntas originales, con 30 comunes, 15 administrativas y 15 de servicios generales. Cada cargo accede a 45. Nueve ejercicios por ruta se reservan para transferencia, de modo que los bloques disponibles son de 10 y 20.
-- Tutor editorial local, diagnóstico sin reloj, ejercicios por turnos en un dispositivo y planes con duración estimada. Las condiciones de práctica no representan las de la prueba oficial.
-- Tres perfiles anónimos en IndexedDB. Cada perfil conserva una actividad por cargo, intentos y turnos. Iniciar otra sustituye el último informe detallado del cargo. Exportar descarga los tres perfiles en JSON. Son perfiles de organización local sin contraseña. En equipos compartidos evita introducir datos personales.
-- La aplicación guarda su interfaz y ejercicios locales después de la primera carga de producción. El navegador puede borrar datos locales. Las fuentes externas requieren internet. Para activar una versión nueva, cierra todas las pestañas de la aplicación y vuelve a entrar con conexión.
+Elige Auxiliar Administrativo 407 grado 04 o Auxiliar de Servicios Generales 470 grado 02. Desde Hoy abre Teoría y práctica. En Archivo puedes comenzar el curso de TRD o estudiar con una ficha breve. La primera misión toma unos cinco minutos. Hoy reúne acciones y repasos. Ruta contiene las lecciones. Oficina ofrece turnos y laboratorios. Simulacros incluye diagnóstico y dupla. Progreso conserva informes y comparación por cargo.
 
-## Desarrollo y pruebas
+## Guías
 
-Usa Node 24 y npm. Ejecuta `npm ci`, `npm test` y `npm run build`. Para desarrollo usa `npm run dev -- --port 5187`. La dirección local termina en /radica/. Las rutas con # permiten recargar sin reglas especiales en el servidor.
+- [Estado, capturas y pruebas](FASE_3.md)
+- [Base de datos y permisos](BASE_DE_DATOS.md)
+- [Activación posterior de la nube](ACTIVAR_NUBE.md)
+- [Respaldo y reversión](REVERSION_FASE_3.md)
+- [Matriz de ejercicios](MATRIZ.csv), [cobertura](COBERTURA.md) y [guía editorial](FUENTES.md)
+- [Antecedentes del tutor local](FASE_2.md)
 
-Con Chrome y Edge instalados, ejecuta `node browser.mjs chrome msedge` con el servidor de desarrollo activo. Para WebKit instala su motor con `npx playwright install webkit` y ejecuta `node browser.mjs webkit`. La variable URL_RADICA permite probar otro despliegue. Las capturas se guardan en output/playwright. Para probar la caché ejecuta `npm run preview` después de compilar y luego `node offline-test.mjs` en otra terminal.
-
-## Arquitectura y publicación
-
-React y TypeScript con Vite. bank.ts contiene el catálogo, reglas de selección y calificación. state.ts define esquemas Zod. turn.tsx y lab.tsx reúnen las actividades. main.tsx coordina rutas, persistencia, informes y tutor. offline.mjs calcula una versión de caché a partir de los archivos compilados. La biblioteca externa queda fuera de la caché.
-
-En escritorio se presentan material y pregunta lado a lado. En móvil se alternan sin perder la respuesta. La barra inferior lleva a las cinco secciones y la biblioteca permanece en el encabezado. Las actividades usan controles táctiles y de teclado.
-
-El flujo de GitHub Actions compila y publica únicamente dist desde main en GitHub Pages. Selecciona GitHub Actions como origen de Pages al configurar un alojamiento nuevo. La base está en vite.config.ts.
-
-## Incorporar otra oferta
-
-1. Contrasta entidad, nivel, código, grado, oferta y actos aplicables. Registra las páginas y funciones en FUENTES.md.
-2. Añade el perfil a jobs y define su elegibilidad en pool. Conserva los identificadores publicados. Reutiliza las unidades comunes y añade las específicas con sus casos de transferencia.
-3. Amplía los límites del esquema de cargos y migra runs y el selector de la portada. Mantén separado el índice de estudiantes. Define la secuencia del turno y sus fuentes.
-4. Regenera la matriz, actualiza las pruebas de exclusión entre cargos y valida las importaciones antiguas antes de desplegar.
-
-La licencia de Plus Jakarta Sans se distribuye con el paquete de Fontsource. Los iconos provienen de Lucide. La escena de oficina es un SVG propio.
+React, TypeScript, Zod e IndexedDB. main.tsx coordina la navegación. academy contiene vistas, contenido, modelo y sincronización. bank.ts conserva la selección y la calificación. El paquete de Vite usa /radica/ y el service worker solo guarda recursos públicos. La IA remota está apagada. El proyecto es independiente de la CNSC.

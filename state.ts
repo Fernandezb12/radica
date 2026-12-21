@@ -16,12 +16,12 @@ const attempt = z.object({
   job,
   mode: z.string().max(40),
 });
-const session = z
+export const session = z
   .object({
     mode: z.string().max(40),
-    ids: z.array(id).min(1).max(60),
+    ids: z.array(z.int().min(0).max(314)).min(1).max(60),
     answers: z.array(opt),
-    marks: z.array(id),
+    marks: z.array(z.int().min(0).max(314)),
     sure: z.array(z.boolean()),
     pos: num,
     start: num,
@@ -32,12 +32,13 @@ const session = z
   })
   .refine(
     (v) =>
+      v.ids.every((i) => (v.mode === "Profundo" ? i >= 300 : i < 300)) &&
       v.order.length === v.ids.length &&
       v.pos < v.ids.length &&
       v.ids.length === v.answers.length &&
       new Set(v.ids).size === v.ids.length,
   );
-const person = z
+export const person = z
   .object({
     job,
     chosen: z.boolean(),

@@ -1,12 +1,20 @@
 {
   "name": "radica",
-  "version": "1.0.0",
+  "version": "4.1.0",
   "description": "",
   "scripts": {
-    "test": "node --test test.mjs",
+    "test": "node --test test.mjs tests/tutor.mjs tests/migrate.mjs tests/pg.mjs tests/access4.mjs",
     "build": "tsc --noEmit && vite build && node offline.mjs",
     "dev": "vite",
-    "preview": "vite preview --host 127.0.0.1 --port 4187 --strictPort"
+    "preview": "vite preview --host 127.0.0.1 --port 4187 --strictPort",
+    "tutor": "node tests/ui.mjs",
+    "review": "node server/review.mjs",
+    "restart:backend": "node server/restart.mjs",
+    "check": "tsc --noEmit",
+    "lint": "tsc --noEmit --noUnusedLocals && prettier --check academy main.tsx server/pg.mjs server/review.mjs server/gemini.mjs server/provision.mjs",
+    "coverage": "node test.mjs --matrix && node tests/coverage.mjs",
+    "integration": "node tests/journey.mjs && node tests/labs.mjs && node tests/link.mjs && node tests/guest.mjs && node offline-test.mjs",
+    "fase4": "node tests/aula.mjs && node tests/modes4.mjs && node tests/effects4.mjs && node tests/layout4.mjs"
   },
   "repository": {
     "type": "git",
@@ -21,16 +29,23 @@
   "homepage": "https://github.com/Fernandezb12/radica#readme",
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@google/genai": "^3.12.0",
+    "@supabase/supabase-js": "^2.120.1",
+    "idb": "^8.0.4",
     "idb-keyval": "^6.3.0",
     "lucide-react": "^1.94.0",
+    "qrcode.react": "^4.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@electric-sql/pglite": "^0.6.3",
     "@playwright/cli": "^0.1.27",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "jsqr": "^1.4.0",
     "playwright": "^1.66.1",
     "prettier": "^3.10.3",
     "typescript": "^7.1.2",

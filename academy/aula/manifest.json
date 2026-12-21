@@ -1,0 +1,842 @@
+[
+  {
+    "id": "radi-saluda",
+    "etiqueta": "Bienvenida",
+    "alt": "Colibrí que saluda con el ala",
+    "ficha": null,
+    "uso": "Portada de Hoy al comenzar",
+    "anchoCSS": {
+      "movil": 96,
+      "tableta": 136,
+      "escritorio": 176
+    },
+    "sizes": "(max-width: 599px) 96px, (max-width: 1023px) 136px, 176px",
+    "png": "png/radi-saluda.png",
+    "webp": [
+      {
+        "width": 144,
+        "src": "webp/radi-saluda-144.webp"
+      },
+      {
+        "width": 288,
+        "src": "webp/radi-saluda-288.webp"
+      },
+      {
+        "width": 512,
+        "src": "webp/radi-saluda-512.webp"
+      }
+    ],
+    "animacion": {
+      "src": "animaciones/radi-saluda.webp",
+      "duracionMs": 900,
+      "veces": 1,
+      "efecto": "destellos laterales",
+      "ancho": 288
+    }
+  },
+  {
+    "id": "radi-estudia",
+    "etiqueta": "Estudiar",
+    "alt": "Colibrí que lee un libro",
+    "ficha": null,
+    "uso": "Continuar una lección",
+    "anchoCSS": {
+      "movil": 96,
+      "tableta": 136,
+      "escritorio": 176
+    },
+    "sizes": "(max-width: 599px) 96px, (max-width: 1023px) 136px, 176px",
+    "png": "png/radi-estudia.png",
+    "webp": [
+      {
+        "width": 144,
+        "src": "webp/radi-estudia-144.webp"
+      },
+      {
+        "width": 288,
+        "src": "webp/radi-estudia-288.webp"
+      },
+      {
+        "width": 512,
+        "src": "webp/radi-estudia-512.webp"
+      }
+    ],
+    "animacion": {
+      "src": "animaciones/radi-estudia.webp",
+      "duracionMs": 900,
+      "veces": 1,
+      "efecto": "brillo de idea",
+      "ancho": 288
+    }
+  },
+  {
+    "id": "radi-piensa",
+    "etiqueta": "Una pista",
+    "alt": "Colibrí con una idea",
+    "ficha": null,
+    "uso": "Al pedir una pista",
+    "anchoCSS": {
+      "movil": 96,
+      "tableta": 136,
+      "escritorio": 176
+    },
+    "sizes": "(max-width: 599px) 96px, (max-width: 1023px) 136px, 176px",
+    "png": "png/radi-piensa.png",
+    "webp": [
+      {
+        "width": 144,
+        "src": "webp/radi-piensa-144.webp"
+      },
+      {
+        "width": 288,
+        "src": "webp/radi-piensa-288.webp"
+      },
+      {
+        "width": 512,
+        "src": "webp/radi-piensa-512.webp"
+      }
+    ],
+    "animacion": {
+      "src": "animaciones/radi-piensa.webp",
+      "duracionMs": 900,
+      "veces": 1,
+      "efecto": "brillo de idea",
+      "ancho": 288
+    }
+  },
+  {
+    "id": "radi-celebra",
+    "etiqueta": "Acierto",
+    "alt": "Colibrí que abraza una estrella",
+    "ficha": null,
+    "uso": "Acierto en práctica",
+    "anchoCSS": {
+      "movil": 96,
+      "tableta": 136,
+      "escritorio": 176
+    },
+    "sizes": "(max-width: 599px) 96px, (max-width: 1023px) 136px, 176px",
+    "png": "png/radi-celebra.png",
+    "webp": [
+      {
+        "width": 144,
+        "src": "webp/radi-celebra-144.webp"
+      },
+      {
+        "width": 288,
+        "src": "webp/radi-celebra-288.webp"
+      },
+      {
+        "width": 512,
+        "src": "webp/radi-celebra-512.webp"
+      }
+    ],
+    "animacion": {
+      "src": "animaciones/radi-celebra.webp",
+      "duracionMs": 900,
+      "veces": 1,
+      "efecto": "confeti",
+      "ancho": 288
+    }
+  },
+  {
+    "id": "radi-acompana",
+    "etiqueta": "Volver a intentar",
+    "alt": "Colibrí con un corazón",
+    "ficha": null,
+    "uso": "Error con opción de reintento",
+    "anchoCSS": {
+      "movil": 96,
+      "tableta": 136,
+      "escritorio": 176
+    },
+    "sizes": "(max-width: 599px) 96px, (max-width: 1023px) 136px, 176px",
+    "png": "png/radi-acompana.png",
+    "webp": [
+      {
+        "width": 144,
+        "src": "webp/radi-acompana-144.webp"
+      },
+      {
+        "width": 288,
+        "src": "webp/radi-acompana-288.webp"
+      },
+      {
+        "width": 512,
+        "src": "webp/radi-acompana-512.webp"
+      }
+    ],
+    "animacion": {
+      "src": "animaciones/radi-acompana.webp",
+      "duracionMs": 900,
+      "veces": 1,
+      "efecto": "corazones y luz",
+      "ancho": 288
+    }
+  },
+  {
+    "id": "radi-gradua",
+    "etiqueta": "Meta lograda",
+    "alt": "Colibrí con birrete y copa",
+    "ficha": null,
+    "uso": "Fin de curso",
+    "anchoCSS": {
+      "movil": 96,
+      "tableta": 136,
+      "escritorio": 176
+    },
+    "sizes": "(max-width: 599px) 96px, (max-width: 1023px) 136px, 176px",
+    "png": "png/radi-gradua.png",
+    "webp": [
+      {
+        "width": 144,
+        "src": "webp/radi-gradua-144.webp"
+      },
+      {
+        "width": 288,
+        "src": "webp/radi-gradua-288.webp"
+      },
+      {
+        "width": 512,
+        "src": "webp/radi-gradua-512.webp"
+      }
+    ],
+    "animacion": {
+      "src": "animaciones/radi-gradua.webp",
+      "duracionMs": 900,
+      "veces": 1,
+      "efecto": "confeti",
+      "ancho": 288
+    }
+  },
+  {
+    "id": "teoria",
+    "etiqueta": "Teoría y práctica",
+    "alt": "Libro abierto con un botón de reproducción",
+    "ficha": null,
+    "uso": "Apertura del aula",
+    "anchoCSS": {
+      "movil": 68,
+      "tableta": 88,
+      "escritorio": 116
+    },
+    "sizes": "(max-width: 599px) 68px, (max-width: 1023px) 88px, 116px",
+    "png": "png/teoria.png",
+    "webp": [
+      {
+        "width": 144,
+        "src": "webp/teoria-144.webp"
+      },
+      {
+        "width": 288,
+        "src": "webp/teoria-288.webp"
+      },
+      {
+        "width": 512,
+        "src": "webp/teoria-512.webp"
+      }
+    ],
+    "animacion": {
+      "src": "animaciones/teoria.webp",
+      "duracionMs": 900,
+      "veces": 1,
+      "efecto": "brillo de idea",
+      "ancho": 288
+    }
+  },
+  {
+    "id": "oficina",
+    "etiqueta": "Oficina",
+    "alt": "Escritorio con carpetas y lámpara",
+    "ficha": null,
+    "uso": "Al entrar al laboratorio",
+    "anchoCSS": {
+      "movil": 68,
+      "tableta": 88,
+      "escritorio": 116
+    },
+    "sizes": "(max-width: 599px) 68px, (max-width: 1023px) 88px, 116px",
+    "png": "png/oficina.png",
+    "webp": [
+      {
+        "width": 144,
+        "src": "webp/oficina-144.webp"
+      },
+      {
+        "width": 288,
+        "src": "webp/oficina-288.webp"
+      },
+      {
+        "width": 512,
+        "src": "webp/oficina-512.webp"
+      }
+    ],
+    "animacion": {
+      "src": "animaciones/oficina.webp",
+      "duracionMs": 900,
+      "veces": 1,
+      "efecto": "destellos laterales",
+      "ancho": 288
+    }
+  },
+  {
+    "id": "simulacro",
+    "etiqueta": "Simulacros",
+    "alt": "Lista de tareas y cronómetro",
+    "ficha": null,
+    "uso": "Selector antes de iniciar",
+    "anchoCSS": {
+      "movil": 68,
+      "tableta": 88,
+      "escritorio": 116
+    },
+    "sizes": "(max-width: 599px) 68px, (max-width: 1023px) 88px, 116px",
+    "png": "png/simulacro.png",
+    "webp": [
+      {
+        "width": 144,
+        "src": "webp/simulacro-144.webp"
+      },
+      {
+        "width": 288,
+        "src": "webp/simulacro-288.webp"
+      },
+      {
+        "width": 512,
+        "src": "webp/simulacro-512.webp"
+      }
+    ],
+    "animacion": {
+      "src": "animaciones/simulacro.webp",
+      "duracionMs": 900,
+      "veces": 1,
+      "efecto": "destellos laterales",
+      "ancho": 288
+    }
+  },
+  {
+    "id": "dupla",
+    "etiqueta": "Reto en dupla",
+    "alt": "Dos estudiantes resuelven un reto",
+    "ficha": null,
+    "uso": "Explicación inicial de Dupla",
+    "anchoCSS": {
+      "movil": 68,
+      "tableta": 88,
+      "escritorio": 116
+    },
+    "sizes": "(max-width: 599px) 68px, (max-width: 1023px) 88px, 116px",
+    "png": "png/dupla.png",
+    "webp": [
+      {
+        "width": 144,
+        "src": "webp/dupla-144.webp"
+      },
+      {
+        "width": 288,
+        "src": "webp/dupla-288.webp"
+      },
+      {
+        "width": 512,
+        "src": "webp/dupla-512.webp"
+      }
+    ],
+    "animacion": {
+      "src": "animaciones/dupla.webp",
+      "duracionMs": 900,
+      "veces": 1,
+      "efecto": "corazones y luz",
+      "ancho": 288
+    }
+  },
+  {
+    "id": "progreso",
+    "etiqueta": "Mi progreso",
+    "alt": "Barras ascendentes y flecha",
+    "ficha": null,
+    "uso": "Al abrir el resumen semanal",
+    "anchoCSS": {
+      "movil": 68,
+      "tableta": 88,
+      "escritorio": 116
+    },
+    "sizes": "(max-width: 599px) 68px, (max-width: 1023px) 88px, 116px",
+    "png": "png/progreso.png",
+    "webp": [
+      {
+        "width": 144,
+        "src": "webp/progreso-144.webp"
+      },
+      {
+        "width": 288,
+        "src": "webp/progreso-288.webp"
+      },
+      {
+        "width": 512,
+        "src": "webp/progreso-512.webp"
+      }
+    ],
+    "animacion": {
+      "src": "animaciones/progreso.webp",
+      "duracionMs": 900,
+      "veces": 1,
+      "efecto": "confeti",
+      "ancho": 288
+    }
+  },
+  {
+    "id": "logro",
+    "etiqueta": "Insignias",
+    "alt": "Estrella dorada con cinta",
+    "ficha": null,
+    "uso": "Al obtener una insignia",
+    "anchoCSS": {
+      "movil": 68,
+      "tableta": 88,
+      "escritorio": 116
+    },
+    "sizes": "(max-width: 599px) 68px, (max-width: 1023px) 88px, 116px",
+    "png": "png/logro.png",
+    "webp": [
+      {
+        "width": 144,
+        "src": "webp/logro-144.webp"
+      },
+      {
+        "width": 288,
+        "src": "webp/logro-288.webp"
+      },
+      {
+        "width": 512,
+        "src": "webp/logro-512.webp"
+      }
+    ],
+    "animacion": {
+      "src": "animaciones/logro.webp",
+      "duracionMs": 900,
+      "veces": 1,
+      "efecto": "confeti",
+      "ancho": 288
+    }
+  },
+  {
+    "id": "oferta",
+    "etiqueta": "Leer la oferta",
+    "alt": "Ficha de empleo bajo una lupa",
+    "ficha": "F07",
+    "uso": "Abrir Leer la oferta",
+    "anchoCSS": {
+      "movil": 56,
+      "tableta": 72,
+      "escritorio": 96
+    },
+    "sizes": "(max-width: 599px) 56px, (max-width: 1023px) 72px, 96px",
+    "png": "png/oferta.png",
+    "webp": [
+      {
+        "width": 144,
+        "src": "webp/oferta-144.webp"
+      },
+      {
+        "width": 288,
+        "src": "webp/oferta-288.webp"
+      },
+      {
+        "width": 512,
+        "src": "webp/oferta-512.webp"
+      }
+    ],
+    "animacion": {
+      "src": "animaciones/oferta.webp",
+      "duracionMs": 900,
+      "veces": 1,
+      "efecto": "brillo de idea",
+      "ancho": 288
+    }
+  },
+  {
+    "id": "redaccion",
+    "etiqueta": "Redacción",
+    "alt": "Oficio y lápiz",
+    "ficha": "F08",
+    "uso": "Abrir Redacción",
+    "anchoCSS": {
+      "movil": 56,
+      "tableta": 72,
+      "escritorio": 96
+    },
+    "sizes": "(max-width: 599px) 56px, (max-width: 1023px) 72px, 96px",
+    "png": "png/redaccion.png",
+    "webp": [
+      {
+        "width": 144,
+        "src": "webp/redaccion-144.webp"
+      },
+      {
+        "width": 288,
+        "src": "webp/redaccion-288.webp"
+      },
+      {
+        "width": 512,
+        "src": "webp/redaccion-512.webp"
+      }
+    ],
+    "animacion": {
+      "src": "animaciones/redaccion.webp",
+      "duracionMs": 900,
+      "veces": 1,
+      "efecto": "destellos laterales",
+      "ancho": 288
+    }
+  },
+  {
+    "id": "sistemas",
+    "etiqueta": "Sistemas",
+    "alt": "Monitor con una hoja de cálculo",
+    "ficha": "F09",
+    "uso": "Abrir Sistemas",
+    "anchoCSS": {
+      "movil": 56,
+      "tableta": 72,
+      "escritorio": 96
+    },
+    "sizes": "(max-width: 599px) 56px, (max-width: 1023px) 72px, 96px",
+    "png": "png/sistemas.png",
+    "webp": [
+      {
+        "width": 144,
+        "src": "webp/sistemas-144.webp"
+      },
+      {
+        "width": 288,
+        "src": "webp/sistemas-288.webp"
+      },
+      {
+        "width": 512,
+        "src": "webp/sistemas-512.webp"
+      }
+    ],
+    "animacion": {
+      "src": "animaciones/sistemas.webp",
+      "duracionMs": 900,
+      "veces": 1,
+      "efecto": "destellos laterales",
+      "ancho": 288
+    }
+  },
+  {
+    "id": "logistica",
+    "etiqueta": "Logística",
+    "alt": "Carro de carga con cajas y cono",
+    "ficha": "F10",
+    "uso": "Abrir Logística",
+    "anchoCSS": {
+      "movil": 56,
+      "tableta": 72,
+      "escritorio": 96
+    },
+    "sizes": "(max-width: 599px) 56px, (max-width: 1023px) 72px, 96px",
+    "png": "png/logistica.png",
+    "webp": [
+      {
+        "width": 144,
+        "src": "webp/logistica-144.webp"
+      },
+      {
+        "width": 288,
+        "src": "webp/logistica-288.webp"
+      },
+      {
+        "width": 512,
+        "src": "webp/logistica-512.webp"
+      }
+    ],
+    "animacion": {
+      "src": "animaciones/logistica.webp",
+      "duracionMs": 900,
+      "veces": 1,
+      "efecto": "destellos laterales",
+      "ancho": 288
+    }
+  },
+  {
+    "id": "calidad",
+    "etiqueta": "Calidad",
+    "alt": "Flechas circulares con una marca de verificación",
+    "ficha": "F11",
+    "uso": "Abrir Calidad",
+    "anchoCSS": {
+      "movil": 56,
+      "tableta": 72,
+      "escritorio": 96
+    },
+    "sizes": "(max-width: 599px) 56px, (max-width: 1023px) 72px, 96px",
+    "png": "png/calidad.png",
+    "webp": [
+      {
+        "width": 144,
+        "src": "webp/calidad-144.webp"
+      },
+      {
+        "width": 288,
+        "src": "webp/calidad-288.webp"
+      },
+      {
+        "width": 512,
+        "src": "webp/calidad-512.webp"
+      }
+    ],
+    "animacion": {
+      "src": "animaciones/calidad.webp",
+      "duracionMs": 900,
+      "veces": 1,
+      "efecto": "confeti",
+      "ancho": 288
+    }
+  },
+  {
+    "id": "trd",
+    "etiqueta": "Curso de TRD",
+    "alt": "Carpeta y reloj",
+    "ficha": "F02",
+    "uso": "Abrir Curso de TRD",
+    "anchoCSS": {
+      "movil": 56,
+      "tableta": 72,
+      "escritorio": 96
+    },
+    "sizes": "(max-width: 599px) 56px, (max-width: 1023px) 72px, 96px",
+    "png": "png/trd.png",
+    "webp": [
+      {
+        "width": 144,
+        "src": "webp/trd-144.webp"
+      },
+      {
+        "width": 288,
+        "src": "webp/trd-288.webp"
+      },
+      {
+        "width": 512,
+        "src": "webp/trd-512.webp"
+      }
+    ],
+    "animacion": {
+      "src": "animaciones/trd.webp",
+      "duracionMs": 900,
+      "veces": 1,
+      "efecto": "brillo de idea",
+      "ancho": 288
+    }
+  },
+  {
+    "id": "ventanilla",
+    "etiqueta": "Ventanilla",
+    "alt": "Sello sobre un sobre",
+    "ficha": "F01",
+    "uso": "Abrir Ventanilla",
+    "anchoCSS": {
+      "movil": 56,
+      "tableta": 72,
+      "escritorio": 96
+    },
+    "sizes": "(max-width: 599px) 56px, (max-width: 1023px) 72px, 96px",
+    "png": "png/ventanilla.png",
+    "webp": [
+      {
+        "width": 144,
+        "src": "webp/ventanilla-144.webp"
+      },
+      {
+        "width": 288,
+        "src": "webp/ventanilla-288.webp"
+      },
+      {
+        "width": 512,
+        "src": "webp/ventanilla-512.webp"
+      }
+    ],
+    "animacion": {
+      "src": "animaciones/ventanilla.webp",
+      "duracionMs": 900,
+      "veces": 1,
+      "efecto": "destellos laterales",
+      "ancho": 288
+    }
+  },
+  {
+    "id": "archivo",
+    "etiqueta": "Archivo",
+    "alt": "Archivador con carpetas",
+    "ficha": "F02",
+    "uso": "Abrir Archivo",
+    "anchoCSS": {
+      "movil": 56,
+      "tableta": 72,
+      "escritorio": 96
+    },
+    "sizes": "(max-width: 599px) 56px, (max-width: 1023px) 72px, 96px",
+    "png": "png/archivo.png",
+    "webp": [
+      {
+        "width": 144,
+        "src": "webp/archivo-144.webp"
+      },
+      {
+        "width": 288,
+        "src": "webp/archivo-288.webp"
+      },
+      {
+        "width": 512,
+        "src": "webp/archivo-512.webp"
+      }
+    ],
+    "animacion": {
+      "src": "animaciones/archivo.webp",
+      "duracionMs": 900,
+      "veces": 1,
+      "efecto": "destellos laterales",
+      "ancho": 288
+    }
+  },
+  {
+    "id": "atencion",
+    "etiqueta": "Atención",
+    "alt": "Diadema y mensajes",
+    "ficha": "F03",
+    "uso": "Abrir Atención",
+    "anchoCSS": {
+      "movil": 56,
+      "tableta": 72,
+      "escritorio": 96
+    },
+    "sizes": "(max-width: 599px) 56px, (max-width: 1023px) 72px, 96px",
+    "png": "png/atencion.png",
+    "webp": [
+      {
+        "width": 144,
+        "src": "webp/atencion-144.webp"
+      },
+      {
+        "width": 288,
+        "src": "webp/atencion-288.webp"
+      },
+      {
+        "width": 512,
+        "src": "webp/atencion-512.webp"
+      }
+    ],
+    "animacion": {
+      "src": "animaciones/atencion.webp",
+      "duracionMs": 900,
+      "veces": 1,
+      "efecto": "corazones y luz",
+      "ancho": 288
+    }
+  },
+  {
+    "id": "inventario",
+    "etiqueta": "Inventario",
+    "alt": "Estantería con cajas y lista de control",
+    "ficha": "F04",
+    "uso": "Abrir Inventario",
+    "anchoCSS": {
+      "movil": 56,
+      "tableta": 72,
+      "escritorio": 96
+    },
+    "sizes": "(max-width: 599px) 56px, (max-width: 1023px) 72px, 96px",
+    "png": "png/inventario.png",
+    "webp": [
+      {
+        "width": 144,
+        "src": "webp/inventario-144.webp"
+      },
+      {
+        "width": 288,
+        "src": "webp/inventario-288.webp"
+      },
+      {
+        "width": 512,
+        "src": "webp/inventario-512.webp"
+      }
+    ],
+    "animacion": {
+      "src": "animaciones/inventario.webp",
+      "duracionMs": 900,
+      "veces": 1,
+      "efecto": "confeti",
+      "ancho": 288
+    }
+  },
+  {
+    "id": "mensajeria",
+    "etiqueta": "Mensajería",
+    "alt": "Sobre y avión de papel",
+    "ficha": "F05",
+    "uso": "Abrir Mensajería",
+    "anchoCSS": {
+      "movil": 56,
+      "tableta": 72,
+      "escritorio": 96
+    },
+    "sizes": "(max-width: 599px) 56px, (max-width: 1023px) 72px, 96px",
+    "png": "png/mensajeria.png",
+    "webp": [
+      {
+        "width": 144,
+        "src": "webp/mensajeria-144.webp"
+      },
+      {
+        "width": 288,
+        "src": "webp/mensajeria-288.webp"
+      },
+      {
+        "width": 512,
+        "src": "webp/mensajeria-512.webp"
+      }
+    ],
+    "animacion": {
+      "src": "animaciones/mensajeria.webp",
+      "duracionMs": 900,
+      "veces": 1,
+      "efecto": "destellos laterales",
+      "ancho": 288
+    }
+  },
+  {
+    "id": "equipo",
+    "etiqueta": "Trabajo en equipo",
+    "alt": "Equipo de tres personas",
+    "ficha": "F06",
+    "uso": "Abrir Trabajo en equipo",
+    "anchoCSS": {
+      "movil": 56,
+      "tableta": 72,
+      "escritorio": 96
+    },
+    "sizes": "(max-width: 599px) 56px, (max-width: 1023px) 72px, 96px",
+    "png": "png/equipo.png",
+    "webp": [
+      {
+        "width": 144,
+        "src": "webp/equipo-144.webp"
+      },
+      {
+        "width": 288,
+        "src": "webp/equipo-288.webp"
+      },
+      {
+        "width": 512,
+        "src": "webp/equipo-512.webp"
+      }
+    ],
+    "animacion": {
+      "src": "animaciones/equipo.webp",
+      "duracionMs": 900,
+      "veces": 1,
+      "efecto": "corazones y luz",
+      "ancho": 288
+    }
+  }
+]

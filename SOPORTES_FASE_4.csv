@@ -1,0 +1,301 @@
+ID,Cargo,Soporte,Presentación,Reservado
+R0,Ambos,Registro de entrada,Datos estructurados,No
+R1,Ambos,Registro de entrada,Contexto del enunciado por partes,No
+R2,Ambos,Registro de entrada,Contexto del enunciado por partes,No
+R3,Ambos,Registro de entrada,Contexto del enunciado por partes,No
+R4,Ambos,Registro de entrada,Datos estructurados,Sí
+R5,Ambos,Ficha de archivo,Contexto del enunciado por partes,No
+R6,Ambos,Ficha de archivo,Datos estructurados,No
+R7,Ambos,Ficha de archivo,Contexto del enunciado por partes,No
+R8,Ambos,Ficha de archivo,Contexto del enunciado por partes,Sí
+R9,Ambos,Conversación,Contexto del enunciado por partes,No
+R10,Ambos,Conversación,Contexto del enunciado por partes,No
+R11,Ambos,Conversación,Contexto del enunciado por partes,No
+R12,Ambos,Conversación,Contexto del enunciado por partes,Sí
+R13,Ambos,Planilla de inventario,Datos estructurados,No
+R14,Ambos,Planilla de inventario,Datos estructurados,No
+R15,Ambos,Planilla de inventario,Datos estructurados,No
+R16,Ambos,Planilla de inventario,Datos estructurados,Sí
+R17,Ambos,Guía de entrega,Contexto del enunciado por partes,No
+R18,Ambos,Guía de entrega,Contexto del enunciado por partes,No
+R19,Ambos,Guía de entrega,Contexto del enunciado por partes,No
+R20,Ambos,Guía de entrega,Contexto del enunciado por partes,Sí
+R21,Ambos,Nota de relevo,Contexto del enunciado por partes,No
+R22,Ambos,Nota de relevo,Contexto del enunciado por partes,No
+R23,Ambos,Nota de relevo,Contexto del enunciado por partes,No
+R24,Ambos,Nota de relevo,Contexto del enunciado por partes,Sí
+R25,Ambos,Ficha de empleo,Datos estructurados,No
+R26,Ambos,Ficha de empleo,Contexto del enunciado por partes,No
+R27,Ambos,Ficha de empleo,Contexto del enunciado por partes,No
+R28,Ambos,Ficha de empleo,Contexto del enunciado por partes,No
+R29,Ambos,Ficha de empleo,Contexto del enunciado por partes,Sí
+R30,407,Oficio o correo,Datos estructurados,No
+R31,407,Oficio o correo,Contexto del enunciado por partes,No
+R32,407,Oficio o correo,Contexto del enunciado por partes,No
+R33,407,Oficio o correo,Contexto del enunciado por partes,No
+R34,407,Oficio o correo,Contexto del enunciado por partes,No
+R35,407,Oficio o correo,Datos estructurados,No
+R36,407,Oficio o correo,Datos estructurados,No
+R37,407,Oficio o correo,Contexto del enunciado por partes,Sí
+R38,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R39,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R40,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R41,407,Hoja de cálculo,Datos estructurados,No
+R42,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R43,407,Hoja de cálculo,Datos estructurados,No
+R44,407,Hoja de cálculo,Contexto del enunciado por partes,Sí
+R45,470,Plan de jornada,Datos estructurados,No
+R46,470,Plan de jornada,Contexto del enunciado por partes,No
+R47,470,Plan de jornada,Contexto del enunciado por partes,No
+R48,470,Plan de jornada,Contexto del enunciado por partes,No
+R49,470,Plan de jornada,Datos estructurados,No
+R50,470,Plan de jornada,Contexto del enunciado por partes,No
+R51,470,Plan de jornada,Datos estructurados,No
+R52,470,Plan de jornada,Contexto del enunciado por partes,Sí
+R53,470,Indicador de calidad,Contexto del enunciado por partes,No
+R54,470,Indicador de calidad,Contexto del enunciado por partes,No
+R55,470,Indicador de calidad,Contexto del enunciado por partes,No
+R56,470,Indicador de calidad,Contexto del enunciado por partes,No
+R57,470,Indicador de calidad,Datos estructurados,No
+R58,470,Indicador de calidad,Contexto del enunciado por partes,No
+R59,470,Indicador de calidad,Contexto del enunciado por partes,Sí
+R60,Ambos,Registro de entrada,Contexto del enunciado por partes,No
+R61,Ambos,Registro de entrada,Contexto del enunciado por partes,No
+R62,Ambos,Registro de entrada,Contexto del enunciado por partes,No
+R63,Ambos,Registro de entrada,Contexto del enunciado por partes,No
+R64,Ambos,Registro de entrada,Contexto del enunciado por partes,No
+R65,Ambos,Registro de entrada,Contexto del enunciado por partes,No
+R66,Ambos,Registro de entrada,Contexto del enunciado por partes,No
+R67,Ambos,Registro de entrada,Contexto del enunciado por partes,No
+R68,Ambos,Registro de entrada,Contexto del enunciado por partes,No
+R69,Ambos,Registro de entrada,Contexto del enunciado por partes,No
+R70,Ambos,Registro de entrada,Contexto del enunciado por partes,No
+R71,Ambos,Registro de entrada,Contexto del enunciado por partes,No
+R72,Ambos,Registro de entrada,Contexto del enunciado por partes,No
+R73,Ambos,Registro de entrada,Contexto del enunciado por partes,No
+R74,Ambos,Registro de entrada,Contexto del enunciado por partes,No
+R75,Ambos,Registro de entrada,Contexto del enunciado por partes,Sí
+R76,Ambos,Registro de entrada,Contexto del enunciado por partes,Sí
+R77,Ambos,Registro de entrada,Contexto del enunciado por partes,Sí
+R78,Ambos,Ficha de archivo,Contexto del enunciado por partes,No
+R79,Ambos,Ficha de archivo,Contexto del enunciado por partes,No
+R80,Ambos,Ficha de archivo,Contexto del enunciado por partes,No
+R81,Ambos,Ficha de archivo,Contexto del enunciado por partes,No
+R82,Ambos,Ficha de archivo,Contexto del enunciado por partes,No
+R83,Ambos,Ficha de archivo,Contexto del enunciado por partes,No
+R84,Ambos,Ficha de archivo,Contexto del enunciado por partes,No
+R85,Ambos,Ficha de archivo,Contexto del enunciado por partes,No
+R86,Ambos,Ficha de archivo,Contexto del enunciado por partes,No
+R87,Ambos,Ficha de archivo,Contexto del enunciado por partes,No
+R88,Ambos,Ficha de archivo,Contexto del enunciado por partes,No
+R89,Ambos,Ficha de archivo,Contexto del enunciado por partes,No
+R90,Ambos,Ficha de archivo,Contexto del enunciado por partes,No
+R91,Ambos,Ficha de archivo,Contexto del enunciado por partes,No
+R92,Ambos,Ficha de archivo,Contexto del enunciado por partes,No
+R93,Ambos,Ficha de archivo,Contexto del enunciado por partes,Sí
+R94,Ambos,Ficha de archivo,Contexto del enunciado por partes,Sí
+R95,Ambos,Ficha de archivo,Contexto del enunciado por partes,Sí
+R96,Ambos,Conversación,Contexto del enunciado por partes,No
+R97,Ambos,Conversación,Contexto del enunciado por partes,No
+R98,Ambos,Conversación,Contexto del enunciado por partes,No
+R99,Ambos,Conversación,Contexto del enunciado por partes,No
+R100,Ambos,Conversación,Contexto del enunciado por partes,No
+R101,Ambos,Conversación,Contexto del enunciado por partes,No
+R102,Ambos,Conversación,Contexto del enunciado por partes,No
+R103,Ambos,Conversación,Contexto del enunciado por partes,No
+R104,Ambos,Conversación,Contexto del enunciado por partes,No
+R105,Ambos,Conversación,Contexto del enunciado por partes,No
+R106,Ambos,Conversación,Contexto del enunciado por partes,No
+R107,Ambos,Conversación,Contexto del enunciado por partes,No
+R108,Ambos,Conversación,Contexto del enunciado por partes,No
+R109,Ambos,Conversación,Contexto del enunciado por partes,No
+R110,Ambos,Conversación,Contexto del enunciado por partes,No
+R111,Ambos,Conversación,Contexto del enunciado por partes,Sí
+R112,Ambos,Conversación,Contexto del enunciado por partes,Sí
+R113,Ambos,Conversación,Contexto del enunciado por partes,Sí
+R114,Ambos,Planilla de inventario,Contexto del enunciado por partes,No
+R115,Ambos,Planilla de inventario,Contexto del enunciado por partes,No
+R116,Ambos,Planilla de inventario,Contexto del enunciado por partes,No
+R117,Ambos,Planilla de inventario,Contexto del enunciado por partes,No
+R118,Ambos,Planilla de inventario,Contexto del enunciado por partes,No
+R119,Ambos,Planilla de inventario,Contexto del enunciado por partes,No
+R120,Ambos,Planilla de inventario,Contexto del enunciado por partes,No
+R121,Ambos,Planilla de inventario,Contexto del enunciado por partes,No
+R122,Ambos,Planilla de inventario,Contexto del enunciado por partes,No
+R123,Ambos,Planilla de inventario,Contexto del enunciado por partes,No
+R124,Ambos,Planilla de inventario,Contexto del enunciado por partes,No
+R125,Ambos,Planilla de inventario,Contexto del enunciado por partes,No
+R126,Ambos,Planilla de inventario,Contexto del enunciado por partes,No
+R127,Ambos,Planilla de inventario,Contexto del enunciado por partes,No
+R128,Ambos,Planilla de inventario,Contexto del enunciado por partes,No
+R129,Ambos,Planilla de inventario,Contexto del enunciado por partes,Sí
+R130,Ambos,Planilla de inventario,Contexto del enunciado por partes,Sí
+R131,Ambos,Planilla de inventario,Contexto del enunciado por partes,Sí
+R132,Ambos,Guía de entrega,Contexto del enunciado por partes,No
+R133,Ambos,Guía de entrega,Contexto del enunciado por partes,No
+R134,Ambos,Guía de entrega,Contexto del enunciado por partes,No
+R135,Ambos,Guía de entrega,Contexto del enunciado por partes,No
+R136,Ambos,Guía de entrega,Contexto del enunciado por partes,No
+R137,Ambos,Guía de entrega,Contexto del enunciado por partes,No
+R138,Ambos,Guía de entrega,Contexto del enunciado por partes,No
+R139,Ambos,Guía de entrega,Contexto del enunciado por partes,No
+R140,Ambos,Guía de entrega,Contexto del enunciado por partes,No
+R141,Ambos,Guía de entrega,Contexto del enunciado por partes,No
+R142,Ambos,Guía de entrega,Contexto del enunciado por partes,No
+R143,Ambos,Guía de entrega,Contexto del enunciado por partes,No
+R144,Ambos,Guía de entrega,Contexto del enunciado por partes,No
+R145,Ambos,Guía de entrega,Contexto del enunciado por partes,Sí
+R146,Ambos,Guía de entrega,Contexto del enunciado por partes,Sí
+R147,Ambos,Guía de entrega,Contexto del enunciado por partes,Sí
+R148,Ambos,Nota de relevo,Contexto del enunciado por partes,No
+R149,Ambos,Nota de relevo,Contexto del enunciado por partes,No
+R150,Ambos,Nota de relevo,Contexto del enunciado por partes,No
+R151,Ambos,Nota de relevo,Contexto del enunciado por partes,No
+R152,Ambos,Nota de relevo,Contexto del enunciado por partes,No
+R153,Ambos,Nota de relevo,Contexto del enunciado por partes,No
+R154,Ambos,Nota de relevo,Contexto del enunciado por partes,No
+R155,Ambos,Nota de relevo,Contexto del enunciado por partes,No
+R156,Ambos,Nota de relevo,Contexto del enunciado por partes,No
+R157,Ambos,Nota de relevo,Contexto del enunciado por partes,No
+R158,Ambos,Nota de relevo,Contexto del enunciado por partes,No
+R159,Ambos,Nota de relevo,Contexto del enunciado por partes,No
+R160,Ambos,Nota de relevo,Contexto del enunciado por partes,No
+R161,Ambos,Nota de relevo,Contexto del enunciado por partes,Sí
+R162,Ambos,Nota de relevo,Contexto del enunciado por partes,Sí
+R163,Ambos,Nota de relevo,Contexto del enunciado por partes,Sí
+R164,Ambos,Ficha de empleo,Contexto del enunciado por partes,No
+R165,Ambos,Ficha de empleo,Contexto del enunciado por partes,No
+R166,Ambos,Ficha de empleo,Contexto del enunciado por partes,No
+R167,Ambos,Ficha de empleo,Contexto del enunciado por partes,No
+R168,Ambos,Ficha de empleo,Contexto del enunciado por partes,No
+R169,Ambos,Ficha de empleo,Contexto del enunciado por partes,No
+R170,Ambos,Ficha de empleo,Contexto del enunciado por partes,No
+R171,Ambos,Ficha de empleo,Contexto del enunciado por partes,No
+R172,Ambos,Ficha de empleo,Contexto del enunciado por partes,No
+R173,Ambos,Ficha de empleo,Contexto del enunciado por partes,No
+R174,Ambos,Ficha de empleo,Contexto del enunciado por partes,No
+R175,Ambos,Ficha de empleo,Contexto del enunciado por partes,No
+R176,Ambos,Ficha de empleo,Contexto del enunciado por partes,No
+R177,Ambos,Ficha de empleo,Contexto del enunciado por partes,Sí
+R178,Ambos,Ficha de empleo,Contexto del enunciado por partes,Sí
+R179,Ambos,Ficha de empleo,Contexto del enunciado por partes,Sí
+R180,407,Oficio o correo,Contexto del enunciado por partes,No
+R181,407,Oficio o correo,Contexto del enunciado por partes,No
+R182,407,Oficio o correo,Contexto del enunciado por partes,No
+R183,407,Oficio o correo,Contexto del enunciado por partes,No
+R184,407,Oficio o correo,Contexto del enunciado por partes,No
+R185,407,Oficio o correo,Contexto del enunciado por partes,No
+R186,407,Oficio o correo,Contexto del enunciado por partes,No
+R187,407,Oficio o correo,Contexto del enunciado por partes,No
+R188,407,Oficio o correo,Contexto del enunciado por partes,No
+R189,407,Oficio o correo,Contexto del enunciado por partes,No
+R190,407,Oficio o correo,Contexto del enunciado por partes,No
+R191,407,Oficio o correo,Contexto del enunciado por partes,No
+R192,407,Oficio o correo,Contexto del enunciado por partes,No
+R193,407,Oficio o correo,Contexto del enunciado por partes,No
+R194,407,Oficio o correo,Contexto del enunciado por partes,No
+R195,407,Oficio o correo,Contexto del enunciado por partes,No
+R196,407,Oficio o correo,Contexto del enunciado por partes,No
+R197,407,Oficio o correo,Contexto del enunciado por partes,No
+R198,407,Oficio o correo,Contexto del enunciado por partes,No
+R199,407,Oficio o correo,Contexto del enunciado por partes,No
+R200,407,Oficio o correo,Contexto del enunciado por partes,No
+R201,407,Oficio o correo,Contexto del enunciado por partes,No
+R202,407,Oficio o correo,Contexto del enunciado por partes,No
+R203,407,Oficio o correo,Contexto del enunciado por partes,No
+R204,407,Oficio o correo,Contexto del enunciado por partes,No
+R205,407,Oficio o correo,Contexto del enunciado por partes,Sí
+R206,407,Oficio o correo,Contexto del enunciado por partes,Sí
+R207,407,Oficio o correo,Contexto del enunciado por partes,Sí
+R208,407,Oficio o correo,Contexto del enunciado por partes,Sí
+R209,407,Oficio o correo,Contexto del enunciado por partes,Sí
+R210,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R211,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R212,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R213,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R214,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R215,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R216,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R217,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R218,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R219,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R220,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R221,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R222,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R223,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R224,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R225,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R226,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R227,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R228,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R229,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R230,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R231,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R232,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R233,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R234,407,Hoja de cálculo,Contexto del enunciado por partes,No
+R235,407,Hoja de cálculo,Contexto del enunciado por partes,Sí
+R236,407,Hoja de cálculo,Contexto del enunciado por partes,Sí
+R237,407,Hoja de cálculo,Contexto del enunciado por partes,Sí
+R238,407,Hoja de cálculo,Contexto del enunciado por partes,Sí
+R239,407,Hoja de cálculo,Contexto del enunciado por partes,Sí
+R240,470,Plan de jornada,Contexto del enunciado por partes,No
+R241,470,Plan de jornada,Contexto del enunciado por partes,No
+R242,470,Plan de jornada,Contexto del enunciado por partes,No
+R243,470,Plan de jornada,Contexto del enunciado por partes,No
+R244,470,Plan de jornada,Contexto del enunciado por partes,No
+R245,470,Plan de jornada,Contexto del enunciado por partes,No
+R246,470,Plan de jornada,Contexto del enunciado por partes,No
+R247,470,Plan de jornada,Contexto del enunciado por partes,No
+R248,470,Plan de jornada,Contexto del enunciado por partes,No
+R249,470,Plan de jornada,Contexto del enunciado por partes,No
+R250,470,Plan de jornada,Contexto del enunciado por partes,No
+R251,470,Plan de jornada,Contexto del enunciado por partes,No
+R252,470,Plan de jornada,Contexto del enunciado por partes,No
+R253,470,Plan de jornada,Contexto del enunciado por partes,No
+R254,470,Plan de jornada,Contexto del enunciado por partes,No
+R255,470,Plan de jornada,Contexto del enunciado por partes,No
+R256,470,Plan de jornada,Contexto del enunciado por partes,No
+R257,470,Plan de jornada,Contexto del enunciado por partes,No
+R258,470,Plan de jornada,Contexto del enunciado por partes,No
+R259,470,Plan de jornada,Contexto del enunciado por partes,No
+R260,470,Plan de jornada,Contexto del enunciado por partes,No
+R261,470,Plan de jornada,Contexto del enunciado por partes,No
+R262,470,Plan de jornada,Contexto del enunciado por partes,No
+R263,470,Plan de jornada,Contexto del enunciado por partes,No
+R264,470,Plan de jornada,Contexto del enunciado por partes,No
+R265,470,Plan de jornada,Contexto del enunciado por partes,Sí
+R266,470,Plan de jornada,Contexto del enunciado por partes,Sí
+R267,470,Plan de jornada,Contexto del enunciado por partes,Sí
+R268,470,Plan de jornada,Contexto del enunciado por partes,Sí
+R269,470,Plan de jornada,Contexto del enunciado por partes,Sí
+R270,470,Indicador de calidad,Contexto del enunciado por partes,No
+R271,470,Indicador de calidad,Contexto del enunciado por partes,No
+R272,470,Indicador de calidad,Contexto del enunciado por partes,No
+R273,470,Indicador de calidad,Contexto del enunciado por partes,No
+R274,470,Indicador de calidad,Contexto del enunciado por partes,No
+R275,470,Indicador de calidad,Contexto del enunciado por partes,No
+R276,470,Indicador de calidad,Contexto del enunciado por partes,No
+R277,470,Indicador de calidad,Contexto del enunciado por partes,No
+R278,470,Indicador de calidad,Contexto del enunciado por partes,No
+R279,470,Indicador de calidad,Contexto del enunciado por partes,No
+R280,470,Indicador de calidad,Contexto del enunciado por partes,No
+R281,470,Indicador de calidad,Contexto del enunciado por partes,No
+R282,470,Indicador de calidad,Contexto del enunciado por partes,No
+R283,470,Indicador de calidad,Contexto del enunciado por partes,No
+R284,470,Indicador de calidad,Contexto del enunciado por partes,No
+R285,470,Indicador de calidad,Contexto del enunciado por partes,No
+R286,470,Indicador de calidad,Contexto del enunciado por partes,No
+R287,470,Indicador de calidad,Contexto del enunciado por partes,No
+R288,470,Indicador de calidad,Contexto del enunciado por partes,No
+R289,470,Indicador de calidad,Contexto del enunciado por partes,No
+R290,470,Indicador de calidad,Contexto del enunciado por partes,No
+R291,470,Indicador de calidad,Contexto del enunciado por partes,No
+R292,470,Indicador de calidad,Contexto del enunciado por partes,No
+R293,470,Indicador de calidad,Contexto del enunciado por partes,No
+R294,470,Indicador de calidad,Contexto del enunciado por partes,No
+R295,470,Indicador de calidad,Contexto del enunciado por partes,Sí
+R296,470,Indicador de calidad,Contexto del enunciado por partes,Sí
+R297,470,Indicador de calidad,Contexto del enunciado por partes,Sí
+R298,470,Indicador de calidad,Contexto del enunciado por partes,Sí
+R299,470,Indicador de calidad,Contexto del enunciado por partes,Sí
