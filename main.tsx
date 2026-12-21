@@ -1,6 +1,6 @@
 import { Radi } from "./academy/Radi.tsx";
 import { Aula } from "./academy/Aula.tsx";
-import { Guide, sound } from "./academy/Visual.tsx";
+import { ClassicArt, useClassicArt, Guide, sound } from "./academy/Visual.tsx";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -317,135 +317,142 @@ function App() {
     }
     return <Today {...props} current={current} />;
   }
+  const classic = useClassicArt(pref?.theme);
   return (
-    <div
-      className={
-        "app " + (pref?.reduce ? "reduce " : "") + (p ? "signed" : "visitor")
-      }
-    >
-      <header>
-        <div className="bar">
-          <button className="brand" onClick={() => go(p ? "Hoy" : "Inicio")}>
-            <img
-              width="38"
-              height="38"
-              className="bird41"
-              src="./colibri/radi-96.webp"
-              alt=""
-            />
-            Radica
-          </button>
-          {p && (
-            <nav>
-              {[
-                House,
-                Map,
-                BriefcaseBusiness,
-                ClipboardCheck,
-                ChartNoAxesColumn,
-              ].map((I, i) => (
-                <button
-                  key={i}
-                  aria-current={nav[i] === key ? "page" : undefined}
-                  onClick={() => go(nav[i])}
-                >
-                  <I />
-                  {nav[i]}
-                </button>
-              ))}
-            </nav>
-          )}
-          <span id="dock4" ref={dockAt} />
-          <button
-            className="lib"
-            onClick={() => go("Biblioteca")}
-            aria-label="Biblioteca"
-          >
-            <LibraryBig />
-            <span>Biblioteca</span>
-          </button>
-          {p ? (
+    <ClassicArt.Provider value={classic}>
+      <div
+        className={
+          "app " + (pref?.reduce ? "reduce " : "") + (p ? "signed" : "visitor")
+        }
+      >
+        <header>
+          <div className="bar">
+            <button className="brand" onClick={() => go(p ? "Hoy" : "Inicio")}>
+              <img
+                width="38"
+                height="38"
+                className="bird41"
+                src={
+                  classic
+                    ? "./aula/webp/radi-saluda-144.webp"
+                    : "./colibri/radi-96.webp"
+                }
+                alt=""
+              />
+              Radica
+            </button>
+            {p && (
+              <nav>
+                {[
+                  House,
+                  Map,
+                  BriefcaseBusiness,
+                  ClipboardCheck,
+                  ChartNoAxesColumn,
+                ].map((I, i) => (
+                  <button
+                    key={i}
+                    aria-current={nav[i] === key ? "page" : undefined}
+                    onClick={() => go(nav[i])}
+                  >
+                    <I />
+                    {nav[i]}
+                  </button>
+                ))}
+              </nav>
+            )}
+            <span id="dock4" ref={dockAt} />
             <button
-              className="me"
-              aria-label="Mi perfil"
-              onClick={() => go("Perfil")}
+              className="lib"
+              onClick={() => go("Biblioteca")}
+              aria-label="Biblioteca"
             >
-              <Avatar n={pref!.avatar} />
-              <span>Mi perfil</span>
+              <LibraryBig />
+              <span>Biblioteca</span>
             </button>
-          ) : (
-            <button className="primary" onClick={() => go("Crear")}>
-              Crear cuenta
-            </button>
-          )}
-        </div>
-      </header>
-      <main>
-        <UpdateNotice />
-        {message && (
-          <p role="alert" className="notice">
-            {message} <button onClick={clear}>Cerrar</button>
-          </p>
-        )}
-        {p && (
-          <div className="spread strip">
-            <select
-              aria-label="Cambiar cargo"
-              disabled={locked}
-              value={j}
-              onChange={(e) => {
-                const job = +e.target.value;
-                change(p, (d) => (d.pref.job = job));
-                go(
-                  ["Lección", "Revisar"].includes(key)
-                    ? "Ruta"
-                    : key === "Actividad"
-                      ? "Hoy"
-                      : key,
-                );
-              }}
-            >
-              {jobs.slice(0, 2).map((v, i) => (
-                <option key={v} value={i}>
-                  {i ? "470" : "407"} · {v}
-                </option>
-              ))}
-            </select>
-            <SyncPanel key={p.id} p={p} label={label} temp={temp} />
+            {p ? (
+              <button
+                className="me"
+                aria-label="Mi perfil"
+                onClick={() => go("Perfil")}
+              >
+                <Avatar n={pref!.avatar} />
+                <span>Mi perfil</span>
+              </button>
+            ) : (
+              <button className="primary" onClick={() => go("Crear")}>
+                Crear cuenta
+              </button>
+            )}
           </div>
-        )}
-        <div
-          key={page === "Perfiles" ? page : [page, p?.id, j].join(":")}
-          className="screen"
-        >
-          {p && !locked && <Guide p={p} section={key} />}
-          {content()}
-        </div>
-      </main>
-      {p &&
-        !locked &&
-        ![
-          "Dupla",
-          "Perfiles",
-          "Crear",
-          "Perfil",
-          "Editar",
-          "Activar",
-          "Muestra",
-        ].includes(key) &&
-        !(key === "Actividad" && record?.mode === "Profundo") &&
-        dock && (
-          <Radi
-            dock={dock}
-            key={p.id + page + j + (record?.pos ?? 0)}
-            p={p}
-            go={go}
-            launch={launch}
-            page={page}
-            record={key === "Actividad" ? record : undefined}
-          />
-        )}
-    </div>
+        </header>
+        <main>
+          <UpdateNotice />
+          {message && (
+            <p role="alert" className="notice">
+              {message} <button onClick={clear}>Cerrar</button>
+            </p>
+          )}
+          {p && (
+            <div className="spread strip">
+              <select
+                aria-label="Cambiar cargo"
+                disabled={locked}
+                value={j}
+                onChange={(e) => {
+                  const job = +e.target.value;
+                  change(p, (d) => (d.pref.job = job));
+                  go(
+                    ["Lección", "Revisar"].includes(key)
+                      ? "Ruta"
+                      : key === "Actividad"
+                        ? "Hoy"
+                        : key,
+                  );
+                }}
+              >
+                {jobs.slice(0, 2).map((v, i) => (
+                  <option key={v} value={i}>
+                    {i ? "470" : "407"} · {v}
+                  </option>
+                ))}
+              </select>
+              <SyncPanel key={p.id} p={p} label={label} temp={temp} />
+            </div>
+          )}
+          <div
+            key={page === "Perfiles" ? page : [page, p?.id, j].join(":")}
+            className="screen"
+          >
+            {p && !locked && <Guide p={p} section={key} />}
+            {content()}
+          </div>
+        </main>
+        {p &&
+          !locked &&
+          ![
+            "Dupla",
+            "Perfiles",
+            "Crear",
+            "Perfil",
+            "Editar",
+            "Activar",
+            "Muestra",
+          ].includes(key) &&
+          !(key === "Actividad" && record?.mode === "Profundo") &&
+          dock && (
+            <Radi
+              dock={dock}
+              key={p.id + page + j + (record?.pos ?? 0)}
+              p={p}
+              go={go}
+              launch={launch}
+              page={page}
+              record={key === "Actividad" ? record : undefined}
+            />
+          )}
+      </div>
+    </ClassicArt.Provider>
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);

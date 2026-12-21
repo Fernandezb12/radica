@@ -6,7 +6,8 @@ html:not([data-theme="dark"]) {
 }
 @media (prefers-color-scheme: dark) {
   html[data-theme="auto"] {
-    --bg: #0d202a;
+    --bg: #0e2925;
+    --paper: #183c34;
     --ink: #f2f7fa;
     --green: #81e2c4;
     --mint: #163e39;
@@ -293,4 +294,12 @@ html:not([data-theme="dark"]) {
   .app:not(.reduce) .seats41 i {
     transition: background-color 0.22s;
   }
+}
+
+html[data-theme="dark"] {
+  --bg: #0e2925;
+  --paper: #183c34;
+}
+.bird41.classic41 {
+  background: transparent;
 }

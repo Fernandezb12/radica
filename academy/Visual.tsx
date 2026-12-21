@@ -11,10 +11,27 @@ import {
   Award,
   ClipboardCheck,
 } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import {
+  createContext,
+  useContext,
+  useSyncExternalStore,
+  useState,
+  useEffect,
+  useRef,
+} from "react";
 import figures from "./aula/manifest.json";
 import { change } from "./controller.ts";
 import type { Profile, Data } from "./model.ts";
+export const ClassicArt = createContext(false);
+const scheme = matchMedia("(prefers-color-scheme: dark)");
+function listenTheme(update: () => void) {
+  scheme.addEventListener("change", update);
+  return () => scheme.removeEventListener("change", update);
+}
+export function useClassicArt(theme = "light") {
+  const dark = useSyncExternalStore(listenTheme, () => scheme.matches);
+  return theme === "dark" || (theme === "auto" && dark);
+}
 export const asset = "./aula/";
 export function Originals() {
   const [index, I] = useState(0),
@@ -79,7 +96,8 @@ export function Art({
     const t = setTimeout(() => M(false), 950);
     return () => clearTimeout(t);
   }, [id, play]);
-  if (!original) {
+  const classic = useContext(ClassicArt);
+  if (!original && !classic && !id.startsWith("radi-")) {
     const Icon = (
       {
         oficina: Building2,
@@ -120,13 +138,12 @@ export function Art({
         "rapido",
         "radi",
       ].includes(id) ||
-      id.startsWith("radi-") ||
       ["teoria", "simulacro", "trd"].includes(id)
     )
       return (
         <Badge
           id={
-            id.startsWith("radi") || id === "teoria"
+            id === "teoria"
               ? "radi"
               : id === "trd"
                 ? "archivo"
@@ -333,7 +350,30 @@ export function Zoom({ url, alt }: { url: string; alt: string }) {
   );
 }
 
+const classicModes: Record<string, string> = {
+  diagnostico: "simulacro",
+  rapido: "simulacro",
+  profundo: "archivo",
+  integral: "oficina",
+  habilidad: "progreso",
+  repaso: "teoria",
+  personalizado: "sistemas",
+  dupla: "dupla",
+};
 export function Badge({ id }: { id: string }) {
+  if (useContext(ClassicArt)) {
+    const figure = figures.find((x) => x.id === (classicModes[id] ?? id));
+    if (figure)
+      return (
+        <img
+          alt=""
+          className="bird41 classic41"
+          width="56"
+          height="56"
+          src={asset + figure.webp[0].src}
+        />
+      );
+  }
   return (
     <img
       className="bird41"

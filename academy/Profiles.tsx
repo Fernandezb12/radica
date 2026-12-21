@@ -146,7 +146,7 @@ export function Welcome({
               width="44"
               height="44"
               alt=""
-              src="./colibri/radi-96.webp"
+              src="./aula/webp/radi-saluda-144.webp"
             />{" "}
             Radica · Escuela de empleo público
           </small>
