@@ -58,7 +58,11 @@ export function guidance(
     );
   const item =
     match ?? (follow ? eligible.find((c) => c.id === previous) : undefined);
-  const unit = item?.unit ?? topicFor(input, prior, job);
+  const documentQuery =
+    /^(?:(?:que es|que significa|definicion de|define|explicame|que son) )?(?:un |el |los |un[oa]s )?documentos?(?: de archivo)?$/.test(
+      q.replace(/[¿?¡!.,]/g, "").trim(),
+    );
+  const unit = documentQuery ? 1 : (item?.unit ?? topicFor(input, prior, job));
   const about =
     /auxiliar|funciones|mi cargo|mi trabajo|mi puesto|de que trata|para que sirve (el |mi )?cargo|mi vacante|que hace|perfil del cargo/.test(
       q,
@@ -68,7 +72,13 @@ export function guidance(
     /(\d{1,4})\s*(?:asistentes|personas|participantes|invitados|alumnos|estudiantes|puestos|kits)/,
   );
   const size = q.match(/(?:paquetes?|cajas?|lotes?)\s+(?:de |con )?(\d{1,4})/);
-  if (quantity && size && +size[1] > 0 && +quantity[1] > 0) {
+  if (documentQuery) {
+    text =
+      "Un **documento** es información registrada en un soporte, como papel, un archivo digital o una grabación. Puede servir para comunicar algo o dejar constancia de lo ocurrido.\n**Ejemplo** · " +
+      (job
+        ? "Una planilla de entrega de kits deja constancia de cuántos entregaste, a quién y en qué fecha."
+        : "Una solicitud recibida por correo electrónico es un documento. Al radicarla, le asignas un número para poder seguir el trámite.");
+  } else if (quantity && size && +size[1] > 0 && +quantity[1] > 0) {
     const n = +quantity[1],
       k = +size[1],
       packs = Math.ceil(n / k);

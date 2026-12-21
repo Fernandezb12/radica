@@ -1,6 +1,6 @@
 # Radi y Gemini
 
-El tutor editorial y las ayudas visuales funcionan desde el navegador. Gemini es opcional y está disponible para los perfiles autorizados en la nube y en el servidor local. No se necesitan credenciales para estudiar. Se usó @google/genai 3.12.0 solo en servidor. La clave compartida en el chat no se utilizó ni se guardó en Radica.
+El tutor editorial y las ayudas visuales funcionan desde el navegador. Gemini se utiliza automáticamente para los perfiles autorizados en la nube y en el servidor local. No se necesitan credenciales para estudiar. Se usó @google/genai 3.12.0 solo en servidor. La clave compartida en el chat no se utilizó ni se guardó en Radica.
 
 ## Activación voluntaria local
 
@@ -34,13 +34,13 @@ npm.cmd run restart:backend
 
 El comando solicita un cierre ordenado del proceso Radica local, espera a que libere la base y vuelve a abrir el mismo servidor en 127.0.0.1:4193. No recompila, publica ni borra datos. Si otra aplicación está usando el puerto, el comando se detiene. Se puede iniciar normalmente con `npm.cmd run review` si el servidor ya estaba detenido.
 
-7. Prueba opcional tras confirmar la autorización y la cuota. Desde el perfil adulto sincronizado, sin examen, abre Radi y selecciona Usar Gemini. Pregunta una vez «¿Cómo compruebo el saldo de un inventario ficticio?». Revisa la etiqueta de origen y el consumo en AI Studio. No introduzcas datos personales.
+7. Prueba opcional tras confirmar la autorización y la cuota. Desde el perfil adulto sincronizado, sin examen, abre Radi. Pregunta una vez «¿Cómo compruebo el saldo de un inventario ficticio?». Revisa la etiqueta de origen y el consumo en AI Studio. No introduzcas datos personales.
 8. Para desactivar vuelve a `RADICA_GEMINI=off`, vacía la clave y reinicia. Revoca cualquier clave expuesta en Google. El backend también admite las cuatro variables en el entorno del proceso. Si un valor difiere del archivo, se duplica una línea o GOOGLE_API_KEY contradice la clave, se desactiva el conector sin imprimir valores. Una configuración exclusivamente por entorno requiere que el archivo no contenga valores contradictorios.
 
 ## Límites y alcance
 
 - El servidor comprueba la sesión local y la pertenencia activa, la lista de perfiles y los intentos de evaluación abiertos. No envía la clave al cliente. La autorización de mayoría de edad corresponde al responsable. No se recogen documentos de identidad.
-- Hasta dos solicitudes por minuto y ocho al día por perfil, 32 diarias por proyecto local, 700 tokens máximos de salida por llamada y un intento de red. Las ayudas predefinidas repetidas se pueden servir de memoria durante la vida del proceso. Los topes son internos. No sustituyen la verificación del plan y la facturación de Google. El cálculo de tokens es una aproximación por caracteres. Una solicitud fallida puede consumir presupuesto interno.
+- Para los perfiles autorizados, Gemini usa la cuota gratuita disponible del proyecto de Google sin topes adicionales de consultas en Radica. Cada llamada permite hasta 700 tokens de salida. Al recibir un límite del proveedor se ofrecen sugerencias locales y la próxima pregunta escrita vuelve a consultar el servicio. No se cambia de proyecto ni se activa la facturación.
 - Con Gemini activo, el servidor envía la pregunta escrita y, si corresponde, la respuesta anterior de Gemini, junto con el cargo, el tema y el contexto académico. Evita incluir información privada. Los filtros locales no detectan todos los datos personales. Las preguntas libres no se guardan en la caché de respuestas. Limpiar chat elimina la conversación de la interfaz y recupera las sugerencias. No borra el progreso ni retira solicitudes ya enviadas.
 - El servidor vuelve a leer la configuración al consultar Radi. Tras editar el archivo, cierra y abre el panel para volver a consultar la disponibilidad.
 - Las consultas normativas se resuelven mediante referencias editoriales en academy/knowledge.ts. La búsqueda local recupera por tema y cargo. Los enlaces vienen del catálogo de Radica. Se rechazan enlaces, HTML y referencias normativas libres en respuestas del proveedor. Se valida con Zod y se renderiza texto, viñetas, énfasis y componentes de una lista cerrada. Los ejercicios generados permanecen en la conversación temporal y no entran al banco ni al puntaje.

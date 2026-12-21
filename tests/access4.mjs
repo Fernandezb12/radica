@@ -123,9 +123,9 @@ test("Acceso por activación, colisiones, privacidad y tutor con proveedor simul
           visual: "html",
         }))(a, "radi", { ...request, unit: 1 })
       ).error,
-      "offline",
+      "invalid",
     );
-    assert.equal((await fn(a, "radi", { ...request, unit: 5 })).error, "quota");
+    assert.ok((await fn(a, "radi", { ...request, unit: 5 })).result);
     for (const [job, unit] of [
       [0, 0],
       [0, 1],
@@ -135,20 +135,17 @@ test("Acceso por activación, colisiones, privacidad y tutor con proveedor simul
       [1, 5],
       [1, 10],
     ]) {
-      await db.exec(
-        "delete from radica_private.throttles where scope='ai-minute'",
-      );
-      assert.ok(
-        (await fn(a, "radi", { ...request, job, unit })).result || unit === 10,
-      );
+      assert.ok((await fn(a, "radi", { ...request, job, unit })).result);
     }
-    assert.equal(
-      (await fn(a, "radi", { ...request, job: 1, unit: 10, intent: 4 })).error,
-      "quota",
-    );
-    await db.exec(
-      "delete from radica_private.throttles where scope in ('ai','ai-minute')",
-    );
+    for (let i = 0; i < 35; i++)
+      assert.ok(
+        (
+          await fn(a, "radi", {
+            ...request,
+            question: "Consulta de archivo " + i,
+          })
+        ).result,
+      );
     for (const status of [429, 503]) {
       const failure = tutor(db, env, async () => {
         throw Object.assign(Error("simulated"), { status });

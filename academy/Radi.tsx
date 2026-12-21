@@ -154,14 +154,8 @@ export function Radi({
     [text, T] = useState(""),
     [history, H] = useState<Message[]>([]),
     [busy, B] = useState(false),
-    [ai, G] = useState(true),
-    [quota, Q] = useState<{
-      used: number;
-      total: number;
-      limit: number;
-      project: number;
-      estimated: number;
-    }>(),
+    [available, Q] = useState(false),
+    [fallback, F] = useState(false),
     [notice, N] = useState("");
   const end = useRef<HTMLDivElement>(null),
     panel = useRef<HTMLDivElement>(null),
@@ -227,21 +221,22 @@ export function Radi({
       },
       signal,
     );
+    if (response.status === 429) return { error: "quota" };
     return response.json();
   }
   const current = useRef<AbortController | null>(null);
   useEffect(() => {
     if (!open) return;
     const ctrl = new AbortController();
-    Q(undefined);
+    Q(false);
     panel.current?.focus();
     if (can)
       request("availability", unit, 0, ctrl.signal)
         .then((x) => {
-          if (!ctrl.signal.aborted) Q(x.budget);
+          if (!ctrl.signal.aborted) Q(!!x.budget);
         })
         .catch(() => {
-          if (!ctrl.signal.aborted) Q(undefined);
+          if (!ctrl.signal.aborted) Q(false);
         });
     const resize = () => {
       if (panel.current && visualViewport)
@@ -264,6 +259,7 @@ export function Radi({
     current.current?.abort();
     current.current = null;
     H([]);
+    F(false);
     B(false);
     T("");
     N("");
@@ -284,7 +280,7 @@ export function Radi({
         ?.querySelector(".thread4 section:last-of-type")
         ?.scrollIntoView({ block: "start" });
   }, [history, busy]);
-  async function send(intent: number, input = "") {
+  async function send(intent: number, input = "", editorial = false) {
     if (busy) return;
     const ctrl = new AbortController();
     current.current = ctrl;
@@ -385,7 +381,8 @@ export function Radi({
     let generated = false;
     if (personal)
       N("Tu consulta se quedó en este dispositivo. Evita datos personales.");
-    if (ai && can && !localOnly && navigator.onLine) {
+    F(editorial);
+    if (can && !localOnly && !editorial && navigator.onLine) {
       try {
         const x = await request(
           "radi",
@@ -395,21 +392,42 @@ export function Radi({
           input,
         );
         if (ctrl.signal.aborted) return;
-        if (x.budget) Q(x.budget);
-        if (x.error === "invalid_key")
+        if (x.budget) Q(!!x.budget);
+        if (x.error) {
+          F(true);
+          const reasons: Record<string, string> = {
+            quota:
+              "Google ha indicado que se alcanzó un límite de uso gratuito. Usa las sugerencias locales o vuelve a escribir más tarde.",
+            invalid_key:
+              "Google rechazó la clave del servidor. Puedes continuar con las sugerencias locales.",
+            timeout:
+              "Gemini tardó en responder. Puedes volver a escribir o usar una sugerencia local.",
+            invalid:
+              "No pude validar la respuesta de Gemini. Aquí tienes la guía local.",
+            denied:
+              "Este perfil no tiene acceso a Gemini. Puedes usar la guía local.",
+            locked: "Gemini está en pausa durante la evaluación.",
+          };
           N(
-            "Google rechazó la clave de Gemini. Revisa server.env. Radi seguirá con la guía local.",
+            reasons[x.error] ??
+              "Gemini no respondió. Puedes volver a escribir o usar la guía local.",
           );
-        else {
+        } else {
           reply = schema.parse(x.result);
           generated = true;
         }
-      } catch {
+      } catch (e) {
         if (ctrl.signal.aborted) return;
+        F(true);
         N(
-          "Gemini no está disponible o alcanzó el límite. Continúa con la guía editorial.",
+          e instanceof Error && e.name === "TimeoutError"
+            ? "Gemini tardó demasiado. Puedes continuar con la guía local."
+            : "No se pudo conectar con Gemini. Puedes continuar con la guía local.",
         );
       }
+    } else if (!navigator.onLine) {
+      F(true);
+      N("Sin conexión. Puedes seguir con las sugerencias locales.");
     }
     if (ctrl.signal.aborted) return;
     H((prev) => [
@@ -490,11 +508,15 @@ export function Radi({
           </div>
           <div className="thread4">
             <small>
-              {can && quota
-                ? ai
-                  ? "Gemini seleccionado · Revisa la respuesta"
-                  : "Guía local · Gemini opcional"
-                : "Guía local · Gemini inactivo"}
+              {busy
+                ? "Preparando respuesta…"
+                : last
+                  ? last.ai
+                    ? "Gemini · Revisa la respuesta"
+                    : "Guía local de Radica"
+                  : can && available
+                    ? "Gemini · Tutor de estudio"
+                    : "Guía de estudio"}
             </small>
             {!last && !busy && (
               <>
@@ -504,7 +526,7 @@ export function Radi({
                     : "¿Qué quieres entender?"}
                 </h3>
                 <p>
-                  {can && quota && ai
+                  {can && available
                     ? "Gemini recibirá tu pregunta académica y contexto del tema. Evita datos personales."
                     : local || hosted
                       ? "Uso los talleres y tu avance. Gemini requiere un perfil autorizado y sincronizado."
@@ -562,10 +584,19 @@ export function Radi({
                 )}
               </div>
             )}
-            {!last && !busy && !text.trim() && (
+            {(!last || fallback) && !busy && !text.trim() && (
               <div className="row">
+                {fallback && (
+                  <small style={{ width: "100%" }}>
+                    Sugerencias sin conexión a Gemini
+                  </small>
+                )}
                 {actions.map((v, i) => (
-                  <button key={v} disabled={busy} onClick={() => send(i)}>
+                  <button
+                    key={v}
+                    disabled={busy}
+                    onClick={() => send(i, "", fallback)}
+                  >
                     {v}
                   </button>
                 ))}
@@ -577,18 +608,6 @@ export function Radi({
             <button className="plain clear42" onClick={clearChat}>
               Limpiar chat
             </button>
-          )}
-          {can && quota && (
-            <label>
-              <input
-                type="checkbox"
-                checked={ai}
-                onChange={(e) => G(e.target.checked)}
-              />{" "}
-              Usar Gemini · {quota.used}/8 hoy · proyecto {quota.total}/32 · ≈
-              {quota.estimated} tokens base. Se envía tu pregunta y contexto
-              académico.
-            </label>
           )}
           <form
             onSubmit={(e) => {
