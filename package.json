@@ -1,6 +1,6 @@
 {
   "name": "radica",
-  "version": "4.2.0",
+  "version": "5.0.0",
   "description": "",
   "scripts": {
     "test": "node --test test.mjs tests/tutor.mjs tests/migrate.mjs tests/pg.mjs tests/access4.mjs",

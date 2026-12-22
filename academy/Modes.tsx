@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Props } from "./Pages.tsx";
 import { bank, pool, select, units } from "../bank.ts";
-import { deep } from "./deep.ts";
+import {deepSelection} from "./install5";import {viewed} from "./model";
 import { stats, reports } from "./model.ts";
 import { Sheet, Badge } from "./Visual.tsx";
 const skills = [
@@ -28,7 +28,7 @@ export function Modes({
     [mins, M] = useState(20);
   const s = stats(p.data),
     all = pool(p.data.pref.job).filter((q) => !q.transfer),
-    seen = s.rows.map((x) => x.id);
+    seen = viewed(p.data);
   const match = [
     [6, 7, 2],
     [0, 4, 1],
@@ -42,7 +42,7 @@ export function Modes({
   const candidates = all.filter((x) => match.includes(x.unit)).map((x) => x.id);
   const body = all.map((x) => x.id);
   const doubts = s.latest
-    .filter((x) => x.answer >= 0 && !x.sure && !bank[x.id].transfer)
+    .filter((x) => x.answer >= 0 && Object.values(p.data.runs).some(r=>r.done===x.time&&r.confidence?.[r.ids.indexOf(x.id)]==='baja') && !bank[x.id].transfer)
     .map((x) => x.id);
   const modes: Record<string, React.ReactNode> = {
     Diagnóstico: diagnostic,
@@ -92,7 +92,7 @@ export function Modes({
           onClick={() =>
             launch(
               "Profundo",
-              deep.map((q) => q.id),
+              deepSelection(p.data.pref.job,seen),
             )
           }
         >

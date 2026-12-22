@@ -2,7 +2,7 @@ import { question42 } from "./options42";
 import { ExamBar, Report42 } from "./Exam42";
 import { support } from "./support.ts";
 import { editionCases, difficulty } from "./cases42";
-import { useRef } from "react";
+import {detail} from "./install5"; import {dossiers5} from "../bank"; import { useRef } from "react";
 import { Sheet, sound, Art } from "./Visual.tsx";
 import { lessons4 } from "./Aula.tsx";
 import { useState } from "react";
@@ -75,7 +75,7 @@ export function Activity({
     desk = s.mode === "Turno",
     turn = j === 1 ? [0, 1, 2, 3, 6, 7, 8] : [0, 1, 2, 3, 4, 5];
   const start = useRef(performance.now());
-  const [tab, T] = useState(exam || s.mode === "Repaso");
+  const [tab, T] = useState(exam || s.mode === "Repaso" || s.mode==="Práctica"||s.ids[s.pos]>=300);
   const stars = Object.keys(p.data.stars)
     .filter((k) => p.data.stars[k])
     .map(Number);
@@ -98,10 +98,10 @@ export function Activity({
     answered = a >= 0 && !exam;
   const doc = id < 300 ? support(id) : null;
   function move(i: number) {
-    s.pos = i;
+    s.viewed=[...new Set([...(s.viewed??s.ids),s.ids[i]])];s.pos = i;
     start.current = performance.now();
     save();
-    T(exam || s.mode === "Repaso");
+    T(exam || s.mode === "Repaso"||s.mode==="Práctica"||s.ids[i]>=300);
     window.scrollTo(0, 0);
   }
   function answer(i: number) {
@@ -119,7 +119,7 @@ export function Activity({
       ? s.answers[n] === 0
       : grade(s.ids[n], s.answers[n]);
   if (s.done) {
-    const fail = s.ids.filter((_, i) => !ok(i));
+    const fail = s.ids.filter((_, i) => !ok(i)); const wrong=s.ids.filter((_,i)=>!ok(i)&&s.answers[i]>=0);
     const timed = s.ids
       .flatMap((_, i) => {
         const seconds = s.seconds?.[i];
@@ -148,8 +148,7 @@ export function Activity({
           {fail.length ? "Revisa tus decisiones" : "¡Recorrido completo!"}
         </h1>
         <div className="flow">
-          {s.ids.length - fail.length} de {s.ids.length}{" "}
-          {s.ids.length - fail.length === 1 ? "acierto" : "aciertos"} ·{" "}
+          {s.ids.length - fail.length} {s.ids.length - fail.length === 1 ? "acierto" : "aciertos"} de {s.ids.length} ·{" "}
           {s.answers.filter((x) => x < 0).length} sin responder ·{" "}
           {Math.round((s.done - s.start) / 1000)} s
         </div>
@@ -200,14 +199,14 @@ export function Activity({
             onClick={() =>
               desk
                 ? launch("Transferencia", [j === 1 ? 52 : 37])
-                : fail.length
-                  ? review(fail[0])
+                : wrong.length
+                  ? review(wrong[0])
                   : launch("Práctica", select(available, 3, seen))
             }
           >
             {desk
               ? "Probar otro expediente"
-              : fail.length
+              : wrong.length
                 ? "Practicar este error"
                 : "Resolver tres casos"}{" "}
             <ArrowRight />
@@ -258,16 +257,9 @@ export function Activity({
                   a={s.answers[n]}
                   offset={s.order[n]}
                 />
+                <button onClick={()=>go("Revisar/"+i+"/"+s.rid)}>Estudiar esta decisión</button>
                 {i < 300 && (
                   <>
-                    <button
-                      onClick={() => go("Aula/" + lessons4[item4(i).unit].id)}
-                    >
-                      Abrir taller del tema
-                    </button>
-                    <button onClick={() => go("Revisar/" + i + "/" + s.rid)}>
-                      Ver paso de la lección
-                    </button>
                     <Tutor
                       key={p.id}
                       job={j}
@@ -359,16 +351,16 @@ export function Activity({
               )}
               {!exam && !q.transfer && (
                 <>
-                  <details>
+                  <details onToggle={e=>{if(e.currentTarget.open&&!answered){s.assisted=[...new Set([...(s.assisted??[]),id])];save()}}}>
                     <summary>Ver modelo de referencia</summary>
                     <Figure unit={q.unit} />
                   </details>
-                  <details>
-                    <summary>Pista del tutor</summary>
+                  <details onToggle={e=>{if(e.currentTarget.open&&!answered){s.assisted=[...new Set([...(s.assisted??[]),id])];save()}}}>
+                    <summary>Pista del tutor</summary>{detail(id)&&<p>{detail(id)?.tip}</p>}
                     <p>{u[1]}</p>
                     <p>{u[3]}</p>
                   </details>
-                  <details>
+                  <details onToggle={e=>{if(e.currentTarget.open&&!answered){s.assisted=[...new Set([...(s.assisted??[]),id])];save()}}}>
                     <summary>Explícalo con otro ejemplo</summary>
                     <p>{u[4]}</p>
                   </details>
@@ -410,7 +402,7 @@ export function Activity({
               <section className="sheet">
                 <div className="spread">
                   <small>
-                    {id >= 300
+                    {dossiers5.has(id)
                       ? "Expediente " + (1 + Math.floor((id - 300) / 3))
                       : "Caso de práctica · R" + id}
                   </small>
@@ -427,6 +419,7 @@ export function Activity({
                   </button>
                 </div>
 
+                {id>=300&&<details className="evidence5" open><summary>Datos del caso</summary><p>{deep[id-300].doc.note}</p></details>}
                 <h3>{q.task}</h3>
                 {!exam && (
                   <button
@@ -512,17 +505,12 @@ export function Activity({
                 })}
                 {answered && (
                   <>
-                    <Explanation id={id} a={a} offset={s.order[k]} />
+                    <Explanation edition={s.edition} id={id} a={a} offset={s.order[k]} />
                     <button onClick={() => review(id)}>
                       Practicar uno parecido
                     </button>
                     {!grade(id, a) && (
                       <>
-                        <button
-                          onClick={() => go("Aula/" + lessons4[q.unit].id)}
-                        >
-                          Abrir taller del tema
-                        </button>
                         <button
                           onClick={() => go("Revisar/" + id + "/" + s.rid)}
                         >
@@ -530,13 +518,7 @@ export function Activity({
                         </button>
                       </>
                     )}
-                    <Tutor
-                      key={p.id}
-                      job={j}
-                      id={id}
-                      answer={a}
-                      excluded={s.ids}
-                    />
+                    {id<300&&<Tutor key={p.id} job={j} id={id} answer={a} excluded={s.ids}/>}
                   </>
                 )}
               </section>
@@ -572,7 +554,7 @@ export function Explanation({
   offset?: number;
 }) {
   const q =
-    id >= 300 ? editionCases(edition)[id - 300] : question42(id, edition);
+    id >= 300 ? editionCases(id>=315?50:edition)[id - 300] : question42(id, edition);
   return (
     <div role="status" className="explain4">
       {a < 0 && <p>Sin responder</p>}
@@ -602,7 +584,7 @@ export function Explanation({
       {id < 300 ? (
         <Source id={q.id} unit={q.unit} />
       ) : (
-        <small>Regla del expediente ficticio</small>
+        <><small>Supuesto del ejercicio · {detail(id)?.reason}</small><Source unit={q.unit} id={id}/></>
       )}
     </div>
   );

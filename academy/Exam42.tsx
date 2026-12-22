@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import { Clock, Files, ListChecks } from "lucide-react";
 import { useAcademy } from "./controller";
 import { SyncPanel } from "./SyncPanel";
-import { left, grade, units, pool } from "../bank";
+import { left, grade, units } from "../bank";
 import { reports, type Profile, type RecordRun } from "./model";
 import { editionCases } from "./cases42";
-import { lessons4 } from "./Aula";
+import {similar} from "./install5";import {viewed} from "./model";
 import type { Go } from "./Profiles";
 import type { Launch } from "./Activity";
 export function clock42(sec: number) {
@@ -204,11 +204,11 @@ export function Report42({
   const groups = [...new Set(rows.map((x) => x.t))]
     .map((t) => {
       const a = rows.filter((x) => x.t === t);
-      return { t, n: a.length, hits: a.filter((x) => x.right).length };
+      return { t, n: a.filter(x=>x.answer>=0).length, hits: a.filter((x) => x.right).length };
     })
     .sort((a, b) => a.hits / a.n - b.hits / b.n);
   const difficult = rows
-    .filter((x) => !x.right)
+    .filter((x) => !x.right && x.answer>=0)
     .sort(
       (a, b) =>
         Number(high.includes(b)) - Number(high.includes(a)) || b.sec - a.sec,
@@ -224,9 +224,8 @@ export function Report42({
       !x.abandoned,
   );
   const delta = prev ? percent(s) - percent(prev) : 0;
-  const next = pool(s.job).find(
-    (x) => !x.transfer && x.unit === target.t && !s.ids.includes(x.id),
-  );
+  const next = similar(target.id,s.job,[...viewed(p.data),...s.ids]);
+  const attempts=rows.filter(x=>x.answer>=0).length, hits=rows.filter(x=>x.right).length, errors=attempts-hits;
   const jump = (i: number) => {
     const el = document.getElementById("decision-" + i) as HTMLDetailsElement;
     el.open = true;
@@ -264,14 +263,15 @@ export function Report42({
           </p>
         </div>
       </div>
+      <p>{hits} {hits===1?'acierto':'aciertos'} de {rows.length} preguntas · {errors} {errors===1?'error':'errores'} · {rows.length-attempts} sin responder</p>
+<p>{percent(s)} % sobre el total · {attempts?Math.round(100*hits/attempts)+' % de precisión en '+attempts+(attempts===1?' respondida':' respondidas'):'Sin respuestas para calcular precisión'}</p>
+{attempts<rows.length&&<button onClick={()=>launch(s.mode==='Profundo'?'Profundo':'Simulacro',rows.filter(x=>x.answer<0).map(x=>x.id))}>Completar práctica</button>}
       <h3>Resultados por competencia</h3>
       {groups.map((g) => (
         <div key={g.t} className="metric42">
           <span>{units[g.t][0]}</span>
-          <progress max={g.n} value={g.hits} aria-label={units[g.t][0]} />
-          <b>
-            {g.hits}/{g.n}
-          </b>
+          {g.n?<><progress max={g.n} value={g.hits} aria-label={units[g.t][0]} />
+          <b>{g.hits}/{g.n} respondidas</b></>:<b>Sin evaluar</b>}
         </div>
       ))}
       <h3>Prioridad de repaso</h3>
@@ -293,7 +293,7 @@ export function Report42({
             : item(target.id).options[target.answer]?.why}
         </p>
         <div className="row">
-          <button onClick={() => go("Aula/" + lessons4[target.t].id)}>
+          <button onClick={() => go("Revisar/"+target.id+"/"+s.rid)}>
             Estudiar el tema
           </button>
           {next && (

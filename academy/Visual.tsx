@@ -270,9 +270,9 @@ const hints: Record<string, [string, string]> = {
 export function Guide({ p, section }: { p: Profile; section: string }) {
   const item = hints[section],
     key = "guide4" + Object.keys(hints).indexOf(section);
-  const [show, S] = useState(!p.data.track?.[key]);
+  const [show, S] = useState(!p.data.track?.[key]?.complete);
   useEffect(() => {
-    if (item && !p.data.track?.[key]) mark(p, key, { complete: true });
+    if (item && !p.data.track?.[key]?.complete) mark(p, key, { complete: true });
   }, [key]);
   if (!item) return null;
   return show ? (

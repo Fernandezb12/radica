@@ -1,6 +1,14 @@
 # Radica · Academia de práctica
 
-Radica 4.1. La web pública guarda el avance en este navegador. El servidor local y su base tienen almacenamiento separado. Consulta [la entrega y las pruebas](FASE_41.md), [el acceso local](ACCESO_Y_SYNC.md) y [la guía de Radi](GEMINI.md).
+Radica 5.0 · Preparación independiente. Inicia sesión para sincronizar o estudia en este dispositivo. En Hoy elige tu plan, practica en Simulacros y consulta el cuaderno en Progreso. La opción de prueba usa almacenamiento separado. Los nuevos módulos se incluyen en la caché sin conexión una vez instalada la aplicación.
+
+### Alcance editorial · 21/12/2026
+
+[Manual de Neiva](https://alcaldianeiva.gov.co/NuestraAlcaldia/Dependencias/Paginas/ManualFunciones.aspx) Decreto 0296, páginas impresas 513–514 (407 grado 04) y 522–523 (470 grado 02). En la página 514 comienza también el 407 grado 02, excluido. Son fichas de planta. Decreto 0360 pp. 7–8 y 19 y Decreto 0423 pp. 25–27 tratan otros grados. Cada estudiante debe cotejar la oferta, vacantes y ejes individuales en [SIMO](https://simo.cnsc.gov.co/). No se han verificado las fichas OPEC individuales.
+
+[Acuerdo 1 de Neiva](https://www.cnsc.gov.co/sites/default/files/2026-02/acuerdo-no-1-alcaldia-de-neiva.pdf) pp. 15–16, [anexo](https://www.cnsc.gov.co/sites/default/files/2026-02/anexo-tecnico-territorial-12.pdf) §4 y [Acuerdo 3](https://www.cnsc.gov.co/sites/default/files/2026-02/acuerdo-no-3-modifica-numeral-4.2-del-anexo-territorial-12.pdf) pp. 2–3 sobre ciudades. Ver [avisos](https://www.cnsc.gov.co/convocatorias/territorial-12). Solo como ejemplos de otros procesos se revisaron [Aerocivil](https://www.cnsc.gov.co/sites/default/files/2024-08/goa-para-la-aplicacion-de-pruebas-escritas.pdf) pp. 9–13 y [Territorial 10](https://www.cnsc.gov.co/sites/default/files/2025-05/goa-pruebas-escritas_territorial10_1.pdf) pp. 4–7. Los tiempos, reglas y niveles de práctica son didácticos. Las situaciones de colaboración evalúan el procedimiento expreso del ejercicio. No hay interpretación psicométrica.
+
+Con Node 24 ejecuta `node tests/audit5.mjs` para revisar los lotes, familias, alternativas, enlaces y cobertura. El informe queda fuera del repositorio. Con el servidor activo ejecuta `node tests/learn5.mjs` para reproducir el informe con omisiones.
 
 ## Revisión rápida
 

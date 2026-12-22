@@ -187,7 +187,7 @@ export function Radi({
   const position = reviewIndex ?? record?.pos ?? 0;
   const selected = record?.ids[position];
   const question =
-    record && record.mode !== "Turno" && selected !== undefined
+    record && record.mode !== "Turno" && selected !== undefined && selected<300
       ? question42(selected, record.edition)
       : undefined;
   const chosen = record?.answers[position] ?? -1;
@@ -394,7 +394,7 @@ export function Radi({
         p.data.pref.name &&
         input.toLowerCase().includes(p.data.pref.name.toLowerCase())
       );
-    const localOnly =
+    const localOnly = (selected!==undefined&&selected>=300&&input.startsWith("Explícame paso a paso")) ||
       normative ||
       personal ||
       (reviewed &&

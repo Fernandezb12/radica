@@ -334,7 +334,7 @@ export function Editor({ p, job, go }: { p?: Profile; job: number; go: Go }) {
       </label>
       <div className="row">
         <b>Meta diaria</b>
-        {[10, 20, 40].map((n) => (
+        {[10, 20, 30, 40].map((n) => (
           <button
             key={n}
             aria-pressed={v.goal === n}

@@ -19,9 +19,9 @@ const attempt = z.object({
 export const session = z
   .object({
     mode: z.string().max(40),
-    ids: z.array(z.int().min(0).max(314)).min(1).max(60),
+    ids: z.array(z.int().min(0).max(9999)).min(1).max(60),
     answers: z.array(opt),
-    marks: z.array(z.int().min(0).max(314)),
+    marks: z.array(z.int().min(0).max(9999)),
     sure: z.array(z.boolean()),
     pos: num,
     start: num,
@@ -32,7 +32,7 @@ export const session = z
   })
   .refine(
     (v) =>
-      v.ids.every((i) => (v.mode === "Profundo" ? i >= 300 : i < 300)) &&
+      v.ids.every((i) => v.mode !== "Profundo" || i >= 300) &&
       v.order.length === v.ids.length &&
       v.pos < v.ids.length &&
       v.ids.length === v.answers.length &&

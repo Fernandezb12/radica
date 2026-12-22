@@ -1,8 +1,8 @@
-import { accuracyByTopic } from "./model";
+import {Notebook,Focus5} from "./Learn5"; import { viewed,accuracyByTopic } from "./model";
 import { JobIntro } from "./JobIntro";
 import { Originals, Badge } from "./Visual";
 import { Modes, Evolution } from "./Modes.tsx";
-import { Gateway } from "./Aula.tsx";
+import { lessons4,Gateway } from "./Aula.tsx";
 import { useState, type ReactNode } from "react";
 import {
   ArrowRight,
@@ -40,7 +40,10 @@ export function Today({
     available.find(
       (x) => x.unit === topic && !s.rows.some((h) => h.id === x.id),
     ) ?? available.find((x) => x.unit === topic)!;
-  const seen = s.rows.map((h) => h.id);
+  const seen = viewed(d);
+ const tier=s.latest.length<5?1:s.latest.filter(s.right).length/s.latest.length>=0.8?4:s.latest.filter(s.right).length/s.latest.length>=0.6?3:2
+ const fresh=available.filter(x=>!seen.includes(x.id)),recommended=fresh.filter(x=>x.level<=tier)
+ const candidates=recommended.length>=v.goal/2?recommended:fresh
   const rec = current
     ? "Continúa tu actividad"
     : q
@@ -62,17 +65,9 @@ export function Today({
       0,
     );
   function plan() {
-    const eligible = available.map((q) => q.id);
-    const list = [
-      q?.id ?? chosen.id,
-      available.find((x) => x.route !== 2 && !seen.includes(x.id))?.id ??
-        eligible.at(-1)!,
-      ...select(eligible, v.goal / 2, seen),
-    ];
-    launch(
-      "Plan de " + v.goal + " min",
-      [...new Set(list)].slice(0, v.goal / 2),
-    );
+    const eligible = candidates.map(q=>q.id)
+ const list=[...new Set([...s.due.slice(0,Math.floor(v.goal/6)).map(h=>h.id),...(q?[q.id]:[]),...select(eligible.length?eligible:available.map(q=>q.id),v.goal/2,seen)])]
+ launch('Plan de '+v.goal+' min',list.slice(0,v.goal/2))
   }
   return (
     <>
@@ -201,19 +196,21 @@ export function Today({
           <progress value={Math.max(0, today)} max={v.goal * 60000} />
           <p>Tiempo estimado en actividades entregadas.</p>
           <div className="row">
-            {[10, 20, 40].map((n) => (
+            {[10, 20, 30, 40].map((n) => (
               <button
                 key={n}
                 aria-pressed={n === v.goal}
                 onClick={() =>
-                  change(p, (t) => (t.pref.goal = n as 10 | 20 | 40))
+                  change(p, (t) => (t.pref.goal = n as 10 | 20 | 30 | 40))
                 }
               >
                 {n} min
               </button>
             ))}
           </div>
-          <button onClick={plan}>
+          <p>{q?'Empieza por el repaso pendiente de '+units[topic][0]+'.':'Lee primero la explicación del módulo.'} {fresh.length?'Seleccionamos casos nuevos según tus últimos resultados.':'Terminaste los casos independientes. Puedes repasar o elegir expedientes.'}</p>
+<button onClick={()=>go('Aula/'+lessons4[topic].id)}>Teoría · {units[topic][0]}</button>
+<button onClick={plan}>
             Practicar mi plan <ArrowRight />
           </button>
         </section>
@@ -255,7 +252,7 @@ export function Progress({
   const days = Array.from({ length: 14 }, (_, i) =>
     day(Date.now() - (13 - i) * 86400000),
   );
-  const favorites = pool(j)
+  const exposed=new Set(viewed(d));const favorites = pool(j)
     .filter((x) => d.stars[x.id] && !x.transfer)
     .map((x) => x.id);
   const answered = s.first.filter(s.right);
@@ -276,7 +273,7 @@ export function Progress({
                   {h.mode} · R{h.id}
                 </summary>
                 {bank[h.id].task}
-                <Explanation id={h.id} a={h.answer} />
+                <Explanation id={h.id} edition={h.id>=315?50:undefined} a={h.answer} />
               </details>
             ))}
           {d.legacy?.shifts
@@ -290,7 +287,7 @@ export function Progress({
         </>
       ) : (
         <>
-          <Evolution p={p} go={go} />
+          <Notebook p={p} go={go} launch={launch}/><Evolution p={p} go={go} />
           <p>
             Un error abierto es una última respuesta incorrecta. El repaso se
             programa para más adelante, así que puedes tener errores y cero
@@ -326,7 +323,7 @@ export function Progress({
                   pool(j)
                     .filter(
                       (x) =>
-                        !x.transfer && !s.latest.some((h) => h.id === x.id),
+                        !x.transfer && !exposed.has(x.id),
                     )
                     .map((x) => x.id),
                 ][i];
@@ -350,7 +347,7 @@ export function Progress({
             <section className="panel">
               <h2>Por competencia</h2>
               <p>
-                Dominas una unidad con tres casos distintos correctos, uno
+                El dominio es orientativo. Requiere cinco casos distintos correctos, uno
                 inédito al primer intento y sin errores abiertos.
               </p>
               <p>
@@ -368,7 +365,7 @@ export function Progress({
                       <b>{units[t][0]}</b>
                       <strong>
                         {percent === null
-                          ? remaining === 1
+                          ? total===0?"Sin evaluar":remaining === 1
                             ? "Falta 1 caso"
                             : "Faltan " + remaining + " casos"
                           : percent + " %"}
@@ -522,7 +519,7 @@ export function Practice({
   const [size, Z] = useState(10),
     [minutes, M] = useState(0),
     all = pool(p.data.pref.job).filter((q) => !q.transfer),
-    seen = stats(p.data).rows.map((h) => h.id);
+    seen = viewed(p.data);
   return (
     <>
       <div className="spread">
@@ -534,7 +531,7 @@ export function Practice({
         )}
       </div>
       {resume}
-      <Modes
+      <Focus5 p={p} go={go} launch={launch}/><Modes
         p={p}
         go={go}
         launch={launch}
@@ -643,7 +640,7 @@ export function Dupla() {
     [score, S] = useState([0, 0]);
   function start(n: number) {
     const list = bank
-      .filter((x) => x.route === 2 && !x.transfer)
+      .filter((x) => x.id<300 && x.route === 2 && !x.transfer)
       .map((x) => x.id);
     for (let i = list.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));

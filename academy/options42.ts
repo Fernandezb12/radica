@@ -101,7 +101,7 @@ const alternatives: Record<number, [string, string, string, string]> = {
 export function question42(id: number, edition?: number) {
   const q = bank[id],
     changes = alternatives[id];
-  if (!q || edition !== 42 || !changes) return q;
+  if (!q || (edition??0)<42 || !changes) return q;
   return {
     ...q,
     options: q.options.map((o, i) =>

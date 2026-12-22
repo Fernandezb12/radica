@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { bank, grade, pool } from "../bank.ts";
+import { bank, grade, allowed, dossiers5 } from "../bank.ts";
 import { person, schema, session, type Person, type Run } from "../state.ts";
 export const uid = () => crypto.randomUUID();
 const job = z.int().min(0).max(2);
@@ -8,7 +8,7 @@ const pref = z.object({
   avatar: z.int().min(0).max(9),
   job: z.int().min(0).max(1),
   theme: z.enum(["auto", "light", "dark"]),
-  goal: z.union([z.literal(10), z.literal(20), z.literal(40)]),
+  goal: z.union([z.literal(10), z.literal(20), z.literal(30),z.literal(40)]),
   sound: z.boolean(),
   volume: z.number().min(0).max(1).optional(),
   alias: z
@@ -40,14 +40,13 @@ const run = session
       abandoned: z.boolean().optional(),
       confidence: z.record(z.string(), z.enum(["alta", "baja"])).optional(),
       edition: z.number().optional(),
+      seed:z.int().optional(), assisted:z.array(z.int()).optional(), viewed:z.array(z.int()).optional(),
     }),
   )
   .refine(
     (s) =>
       s.ids.every((id) =>
-        s.mode === "Profundo"
-          ? id >= 300 && id < 315
-          : pool(s.job).includes(bank[id]),
+        allowed(id,s.job) && (s.mode!=="Profundo" || dossiers5.has(id)) || (id>=300 && id<315 && s.mode==="Profundo" && !bank[id]),
       ) &&
       (s.mode !== "Turno" || s.ids.length === (s.job === 1 ? 7 : 6)),
   );
@@ -74,7 +73,7 @@ const data = z.object({
   stars: z.record(z.string().regex(/^\d{1,5}$/), z.boolean()),
   reviews: z.record(
     z.string().regex(/^\d{1,4}$/),
-    z.object({ due: z.int(), level: z.int().min(0).max(4) }),
+    z.object({ due: z.int(), level: z.int().min(0).max(5) }),
   ),
   lessons: z.record(z.string().regex(/^\d{1,4}$/), z.int().min(0).max(5)),
 });
@@ -218,8 +217,9 @@ export function imports(input: unknown) {
   }
   return [d];
 }
+export const activeRuns=(d:Data)=>Object.values(d.runs).filter(r=>!d.track?.['archived5_'+r.rid]?.complete)
 export const reports = (d: Data, j: number) =>
-  Object.values(d.runs)
+  activeRuns(d)
     .filter((r) => r.job === j && r.done)
     .sort((a, b) => b.done - a.done);
 export const exam = (r: Run) =>
@@ -232,16 +232,16 @@ export const exam = (r: Run) =>
     "Por habilidad",
   ].includes(r.mode);
 export function history(d: Data) {
-  const rows = [...(d.legacy?.history ?? [])];
-  for (const r of Object.values(d.runs)) {
+  const rows = [...(d.legacy?.history ?? [])].filter(h=>h.answer>=0);
+  for (const r of activeRuns(d)) {
     if (
       !r.done ||
-      r.mode === "Profundo" ||
+      r.abandoned ||
       r.mode === "Turno" ||
       d.legacy?.runs.some((s) => s?.start === r.start && s?.done === r.done)
     )
       continue;
-    r.ids.forEach((id, i) =>
+    r.ids.forEach((id, i) => r.answers[i]>=0 &&
       rows.push({
         job: r.job,
         id,
@@ -256,6 +256,8 @@ export function history(d: Data) {
 }
 export const day = (ms: number) =>
   new Date(ms - 5 * 3600000).toISOString().slice(0, 10);
+export const intervals=(d:Data)=>[1,3,7,14,30].map((v,i)=>d.track?.['interval'+i]?.duration??v)
+export const viewed=(d:Data)=>activeRuns(d).sort((a,b)=>a.start-b.start).flatMap(r=>r.mode==='Turno'?[]:r.viewed??r.ids)
 export function stats(d: Data, j = d.pref.job) {
   const rows = history(d).filter(
     (h) =>
@@ -267,25 +269,26 @@ export function stats(d: Data, j = d.pref.job) {
   );
   const attempts = new Map<number, (typeof rows)[number]>();
   const successes = new Map<number, number>();
+  const assisted=new Set(activeRuns(d).flatMap(r=>r.assisted?.map(i=>r.done+'-'+i)??[]))
   for (const h of rows) {
     if (!attempts.has(h.id)) attempts.set(h.id, h);
     successes.set(
       h.id,
-      grade(h.id, h.answer) ? (successes.get(h.id) ?? 0) + 1 : 0,
+      grade(h.id, h.answer) && !assisted.has(h.time+'-'+h.id) ? (successes.get(h.id) ?? 0) + 1 : 0,
     );
   }
   const first = [...attempts.values()];
   const latest = [...new Map(rows.map((h) => [h.id, h])).values()];
   const right = (h: (typeof rows)[number]) => grade(h.id, h.answer);
-  const errors = latest
+  const mistakes=new Map<number,number>();for(const row of rows)if(!right(row))mistakes.set(row.id,(mistakes.get(row.id)??0)+1);const errors = latest
     .filter((h) => !right(h))
-    .sort((a, b) => Number(b.sure) - Number(a.sure));
+    .sort((a, b) => Number(b.sure) - Number(a.sure)||(mistakes.get(b.id)??0)-(mistakes.get(a.id)??0));
   const due = latest.filter(
     (h) =>
       h.time +
         86400000 *
-          [1, 3, 7, 14][
-            Math.max(0, Math.min(3, (successes.get(h.id) ?? 0) - 1))
+          intervals(d)[
+            Math.max(0, Math.min(4, (successes.get(h.id) ?? 0) - 1))
           ] <=
       Date.now(),
   );
@@ -297,7 +300,7 @@ export function stats(d: Data, j = d.pref.job) {
     const a = latest.filter((h) => bank[h.id].unit === t);
     if (a.some((h) => !right(h))) return "Por reforzar";
     if (
-      a.length >= 3 &&
+      a.length >= 5 &&
       first.some(
         (h) => bank[h.id].unit === t && bank[h.id].transfer && right(h),
       )

@@ -38,10 +38,10 @@ export const revised = rows.map((line, index) => {
   };
 });
 export const editionCases = (edition?: number) =>
-  edition === 42 ? revised : original;
+  (edition??0)>=42 ? revised : original;
 export const difficulty = (id: number, level: number) =>
-  id >= 300
+  id >= 300 && id < 315
     ? id % 3 === 0
       ? "Avanzada"
       : "Experta"
-    : ["Básica", "Intermedia", "Avanzada"][level - 1];
+    : ["Básica", "Intermedia", "Avanzada","Experta"][level - 1];

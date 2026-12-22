@@ -237,17 +237,25 @@ export const bank = [rows,...batches].join("\n").split("\n").map((line, id) => {
     source: id<=4 ? 0 : -1,
   };
 });
+export const dossiers5 = new Set<number>()
+export const allowed = (id:number,job:number) => !!bank[id] && (bank[id].route===2 || bank[id].route===(job===2?0:job))
 export const pool = (job: number) =>
-  bank.filter((q) => q.route === 2 || q.route === (job === 2 ? 0 : job));
+  bank.filter((q) => !dossiers5.has(q.id) && allowed(q.id,job));
 export function select(ids: number[], n: number, seen: number[] = []) {
   let out: number[] = [];
+  const last = new Map(seen.map((id,i)=>[id,i]))
+  const families = new Set(seen.map(id=>bank[id]?.family))
+  ids = [...new Set(ids)]
+  for(let i=ids.length-1;i>0;--i){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
+  ids.sort((a,b)=>(last.get(a)??-1)-(last.get(b)??-1))
   while (ids.length && out.length < n) {
     const group = [...new Set(ids.map((i) => bank[i].unit))].sort(
       () => Math.random() - 0.5,
     );
     for (const u of group) {
       const choices = ids.filter((i) => bank[i].unit === u);
-      const pick = choices.find((i) => !seen.includes(i)) ?? choices[0];
+      const pick = choices.find(i=>!families.has(bank[i].family)) ?? choices[0];
+      families.add(bank[pick].family)
       out.push(pick);
       ids = ids.filter((i) => i !== pick);
       if (out.length === n) break;

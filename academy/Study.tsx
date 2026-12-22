@@ -23,7 +23,7 @@ import { Demo } from "../tutor/Demos.tsx";
 import { Lab } from "../lab.tsx";
 import { Figure } from "../turn.tsx";
 import { change } from "./controller.ts";
-import { stats } from "./model.ts";
+import {detail,subject,similar} from "./install5";import {question42} from "./options42";import {editionCases} from "./cases42";import { viewed,stats } from "./model.ts";
 import { lessons, cards } from "./material.ts";
 import { Source, Explanation } from "./Activity.tsx";
 import type { Props } from "./Pages.tsx";
@@ -143,24 +143,34 @@ export function Road({ p, go }: Props) {
   );
 }
 export function Review({
-  p,
-  go,
-  id,
-  back,
+  p,go,id,back,launch
 }: Props & { id: number; back: string }) {
-  const q = bank[id];
-  if (!q || !p.data.runs[back]?.ids.includes(id)) return null;
-  return (
-    <section className="panel editor">
-      <small>{units[q.unit][0]} · Repaso de la decisión</small>
-      <h2>{q.task}</h2>
-      <Figure unit={q.unit} />
-      <p>{q.options.find((o) => o.ok)?.why}</p>
-      <p>{units[q.unit][3]}</p>
-      <Source unit={q.unit} id={q.id} />
-      <button onClick={() => go("Actividad/" + back)}>Volver al intento</button>
-    </section>
-  );
+ const run=p.data.runs[back],idx=run?.ids.indexOf(id)
+ const [pick,choose]=useState(-1)
+ if(p.data.track?.["archived5_"+back]?.complete||!run||idx<0||!bank[id]||(!run.done && run.answers[idx]<0))return <button onClick={()=>go("Progreso")}>Volver a progreso</button>
+ const q=id>=300?editionCases(run.edition)[id-300]:question42(id,run.edition),option=q.options[run.answers[idx]],step=detail(id)
+ const next=similar(id,run.job,[...viewed(p.data),...run.ids])
+ const channels=id===301 && (run.edition??0)>=42
+ return <section className="panel editor">
+ <small>{units[q.unit][0]} · Paso {idx+1} de tu intento</small>
+ <h1>{channels?'Contrasta los dos ingresos':subject(id)}</h1>
+ {id>=300&&<p>{editionCases(run.edition)[id-300].doc.note}</p>}
+ {channels&&<div className="compare5">
+ <div><b>09:02 · Físico</b><p>Dirección original</p><mark>Plano recibido</mark></div>
+ <div><b>09:04 · Correo</b><p><mark>Dirección corregida sin validar</mark></p>Plano ausente. Sin constancia de que se anunciara de nuevo.</div></div>}
+ <h2>{q.task}</h2>
+ {option&&<p>Elegiste <b>{option.label}</b>. {option.why}</p>}
+ <div className="hint5"><div><b>Cómo resolverlo</b><p>{step?.tip??(channels?'Contrasta el canal y la hora, separa adjuntos anunciados de recibidos y valida la dirección antes de reemplazarla.':q.options[0].label)}</p>
+ {q.options[0].label} · {q.options[0].why}</div></div>
+ {step&&<p>Qué entrenas · {step.reason}</p>}
+ {channels&&<section><h3>Prueba con otro canal</h3><p>El portal anuncia una factura y un acta. Solo llega la factura. Un mensaje por chat pide enviar todo a un nuevo buzón. La guía exige verificar los cambios por una vía registrada.</p>
+ {['Confirmar ambos anexos y cambiar el buzón','Registrar la factura, señalar el acta pendiente y validar el nuevo destino'].map((s,i)=><button key={s} className="option" aria-pressed={pick===i} onClick={()=>choose(i)}>{s}</button>)}
+ {pick>=0&&<p role="status">{pick?'Correcto. Separaste lo recibido de lo anunciado y protegiste el destino.':'Revisa el acta. Que aparezca en la lista no acredita su recepción.'}</p>}</section>}
+ <Source unit={q.unit} id={q.id}/>
+ <div className="row">
+ <button className="primary" onClick={()=>{go("Actividad/"+back);setTimeout(()=>{const el=document.getElementById("decision-"+idx);if(el instanceof HTMLDetailsElement){el.open=true;el.querySelector('summary')?.focus();el.scrollIntoView({block:'center'})}},100)}}>Volver al intento</button>
+ {next&&run.done&&<button onClick={()=>launch("Práctica",[next.id])}>Practicar un caso nuevo</button>}</div>
+ </section>
 }
 export function Lesson({ p, id, go, launch }: Props & { id: number }) {
   const l = lessons[id],
@@ -177,7 +187,7 @@ function Steps({ p, id, go, launch }: Props & { id: number }) {
       p.data.lessons[id] === 3 ? 2 : (p.data.lessons[id] ?? 0) % 5,
     ),
     [a, A] = useState(-1);
-  const seen = stats(p.data).rows.map((r) => r.id),
+  const seen = viewed(p.data),
     list = pool(j).filter((q) => q.unit === t);
   const match = [
     0, 1, 2, 64, 5, 82, 6, 88, 9, 10, 11, 104, 13, 14, 15, 122, 17, 18, 19, 21,
@@ -187,7 +197,7 @@ function Steps({ p, id, go, launch }: Props & { id: number }) {
   const offset = lessons.filter((x) => x.unit === t && x.id < id).length;
   const q = bank[match[id]];
   const trans = list.filter((q) => q.transfer),
-    target = trans[offset % trans.length];
+    target = trans.find(q=>!seen.includes(q.id))??trans[offset % trans.length];
   function move(n: number) {
     S(n);
     change(p, (d) => (d.lessons[id] = Math.max(d.lessons[id] ?? 0, n)));
@@ -264,7 +274,7 @@ function Steps({ p, id, go, launch }: Props & { id: number }) {
               <h2>Aplica lo aprendido</h2>
               <p>
                 Prueba una situación{" "}
-                {seen.includes(target.id) ? "de repaso" : "distinta"} sin
+                {seen.includes(target.id) ? "de repaso (agotaste los inéditos del módulo)" : "distinta"} sin
                 ayudas. El resultado se registra cuando entregas.
               </p>
               <button
@@ -308,7 +318,7 @@ export function Cards({ p, go }: Props) {
     c = deck[position % deck.length];
   const [custom, setCustom] = useState(0);
   function rate(good: boolean) {
-    const level = good ? Math.min(4, (d.reviews[c.id]?.level ?? 0) + 1) : 0;
+    const level = good ? Math.min(5, (d.reviews[c.id]?.level ?? 0) + 1) : 0;
     change(
       p,
       (d) =>
@@ -316,7 +326,7 @@ export function Cards({ p, go }: Props) {
           level,
           due:
             Date.now() +
-            (good && custom ? custom : [1, 1, 3, 7, 14][level]) * 86400000,
+            (good && custom ? custom : [1, 1, 3, 7, 14,30][level]) * 86400000,
         }),
     );
     setCustom(0);
@@ -361,7 +371,7 @@ export function Cards({ p, go }: Props) {
                   >
                     <option value={0}>
                       Automático ·{" "}
-                      {[1, 3, 7, 14][Math.min(3, d.reviews[c.id]?.level ?? 0)]}{" "}
+                      {[1, 3, 7, 14,30][Math.min(4, d.reviews[c.id]?.level ?? 0)]}{" "}
                       d
                     </option>
                     {[1, 3, 7, 14].map((n) => (

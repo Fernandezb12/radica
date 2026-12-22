@@ -39,7 +39,7 @@ import {
   Sample,
 } from "./academy/Pages.tsx";
 import { Road, Lesson, Office, Cards, Review } from "./academy/Study.tsx";
-import { bank, jobs, pool } from "./bank.ts";
+import { bank, jobs, pool, allowed,dossiers5 } from "./bank.ts";
 import "@fontsource-variable/plus-jakarta-sans/index.css";
 import "./style.css";
 import "./academy/design.css";
@@ -177,7 +177,7 @@ function App() {
       release();
     };
   }, [runId]);
-  const record = p?.data.runs[a] ?? current;
+  const record = p?.data.track?.['archived5_'+a]?.complete ? undefined : p?.data.runs[a] ?? current;
   const key =
     name === "Cursos" ? "Ruta" : name === "Inicio" || !name ? "Hoy" : name;
   function go(next: string) {
@@ -231,19 +231,19 @@ function App() {
       locked ||
       !ids.length ||
       !ids.every((id) =>
-        mode === "Profundo"
-          ? id >= 300 && id < 315
-          : pool(j).includes(bank[id]),
+        allowed(id,j) && (mode !== "Profundo" || dossiers5.has(id)),
       )
     )
       return;
     const rid = uid(),
       start = Date.now(),
-      shift = Math.floor(Math.random() * 3);
+      seed=crypto.getRandomValues(new Uint32Array(1))[0];
+    let rnd=seed;
+    const order=ids.map(()=>{rnd=(Math.imul(1664525,rnd)+1013904223)>>>0;return Math.floor(3*rnd/4294967296)})
     change(p, (d) => {
       d.runs[rid] = {
         rid,
-        edition: 42,
+        edition: 50, seed, viewed:[ids[0]],
         mode,
         lesson,
         job: j,
@@ -257,19 +257,13 @@ function App() {
         end: min ? start + min * 60000 : 0,
         done: 0,
         offset: 0,
-        order: ids
-          .map((_, i) => (i + shift) % 3)
-          .sort(() => Math.random() - 0.5),
+        order,
       };
     });
     go("Actividad/" + rid);
   };
   function review(id: number) {
     if (!p) return;
-    if (id >= 300) {
-      launch("Profundo", [id]);
-      return;
-    }
     const seen = stats(p.data).rows.map((h) => h.id),
       q = bank[id];
     const next = pool(j).find(

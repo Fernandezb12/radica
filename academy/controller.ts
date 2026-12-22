@@ -23,6 +23,9 @@ import {
   validate,
 } from "./model.ts";
 import { exchange, apply, sync, forgetGuest, configured, rpc } from "./sync.ts";
+import {install5} from './install5'
+const batches = await Promise.all([import('./common5'),import('./admin5'),import('./services5')])
+install5(batches[0].common5,batches[1].admin5,batches[2].services5)
 let initial;
 try {
   initial = await boot();
